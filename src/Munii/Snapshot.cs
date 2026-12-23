@@ -6,7 +6,7 @@ using Microsoft.Win32;
 
 namespace Munii;
 
-internal record Snapshot(string Cpu, string Memory, string Storage, string Processes, string Uptime)
+internal record Snapshot(string Cpu, string Memory, string Storage, string Processes, string Uptime, string CpuUsage, string Graphics, string LogicalProcessors)
 {
     [StructLayout(LayoutKind.Sequential)]
     private struct MemoryStatus
@@ -50,6 +50,8 @@ internal record Snapshot(string Cpu, string Memory, string Storage, string Proce
                 foreach (var process in processes) process.Dispose();
                 return processes.Length.ToString("N0");
             }),
-            $"{elapsed.Days}d {elapsed.Hours}h {elapsed.Minutes}m");
+            $"{elapsed.Days}d {elapsed.Hours}h {elapsed.Minutes}m",
+            Read(HardwareMetrics.CpuUsage), Read(HardwareMetrics.Graphics),
+            Environment.ProcessorCount.ToString("N0"));
     }
 }
