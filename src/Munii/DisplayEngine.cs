@@ -80,10 +80,12 @@ internal static class DisplayEngine
             if (!EnumDisplaySettings(adapter.Name, -1, ref mode)) continue;
             var monitor = NewDevice();
             bool found = EnumDisplayDevices(adapter.Name, 0, ref monitor, 1);
+            var additional = NewDevice();
+            bool sharedSource = EnumDisplayDevices(adapter.Name, 1, ref additional, 1);
             string name = found &&
                 !string.IsNullOrWhiteSpace(monitor.Description) ? monitor.Description : adapter.Name;
             monitors.Add(new(adapter.Name, name, adapter.Description, (adapter.Flags & 4) != 0,
-                mode.PositionX, mode.PositionY, Convert(mode), found && !string.IsNullOrWhiteSpace(monitor.Id) ? monitor.Id : null));
+                mode.PositionX, mode.PositionY, Convert(mode), found && !sharedSource && !string.IsNullOrWhiteSpace(monitor.Id) ? monitor.Id : null));
         }
         return monitors;
     }
