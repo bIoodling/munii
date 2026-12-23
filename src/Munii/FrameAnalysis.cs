@@ -14,7 +14,8 @@ internal sealed record FrameStream(string Application, string Process, string Sw
     IReadOnlyList<double> Intervals, int Excluded)
 {
     public override string ToString() => $"{Application} · PID {Process} · {SwapChain} · {Metric} ({Intervals.Count:N0} frames)";
-    public FrameStats Statistics() => FrameAnalysis.Calculate(Intervals);
+    private FrameStats? cached;
+    public FrameStats Statistics() => cached ??= FrameAnalysis.Calculate(Intervals);
 }
 
 internal static class FrameAnalysis
@@ -80,9 +81,11 @@ internal static class FrameAnalysis
                 streams[key] = stream;
             }
         }
-        return streams.Where(entry => entry.Value.Values.Count > 0)
+        var output = streams.Where(entry => entry.Value.Values.Count > 0)
             .Select(entry => new FrameStream(entry.Key.App, entry.Key.Pid, entry.Key.Swap, entry.Key.Metric,
                 entry.Value.Values, entry.Value.Excluded))
             .OrderByDescending(stream => stream.Intervals.Count).ThenBy(stream => stream.Application).ToArray();
+        foreach (var stream in output) stream.Statistics();
+        return output;
     }
 }
