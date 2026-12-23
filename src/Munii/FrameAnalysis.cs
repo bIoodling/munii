@@ -21,7 +21,7 @@ internal static class FrameAnalysis
 {
     public static FrameStats Calculate(IReadOnlyList<double> samples)
     {
-        if (samples.Count == 0 || samples.Any(v => v <= 0 || !double.IsFinite(v)))
+        if (samples.Count == 0 || samples.Any(v => v <= 0 || v > 1e9 || !double.IsFinite(v)))
             throw new ArgumentException("Frame intervals must be positive, finite measurements");
         var sorted = samples.Order().ToArray();
         double average = sorted.Average();
@@ -49,10 +49,11 @@ internal static class FrameAnalysis
         if (application < 0 || pid < 0 || swapChain < 0)
             throw new InvalidDataException("PresentMon application, process and swap-chain columns are required.");
         var metrics = new List<(string Name, int Column)>();
-        if (Find("MsBetweenAppStart") is int cpu && cpu >= 0) metrics.Add(("Application frame interval", cpu));
-        else if (Find("FrameTime") is int legacy && legacy >= 0) metrics.Add(("Application frame interval", legacy));
-        if (Find("MsBetweenPresents") is int presents && presents >= 0) metrics.Add(("Presented frame interval", presents));
-        if (Find("MsBetweenDisplayChange") is int displayed && displayed >= 0) metrics.Add(("Displayed frame interval", displayed));
+        int cpu = Find("MsBetweenAppStart"), legacy = Find("FrameTime"), presents = Find("MsBetweenPresents"), displayed = Find("MsBetweenDisplayChange");
+        if (cpu >= 0) metrics.Add(("Application frame interval", cpu));
+        else if (legacy >= 0) metrics.Add(("Application frame interval", legacy));
+        if (presents >= 0) metrics.Add(("Presented frame interval", presents));
+        if (displayed >= 0) metrics.Add(("Displayed frame interval", displayed));
         if (metrics.Count == 0)
             throw new InvalidDataException("No supported frame-time metric was found in the PresentMon CSV.");
 
@@ -73,7 +74,7 @@ internal static class FrameAnalysis
                     stream = (new List<double>(), 0);
                 }
                 if (double.TryParse(fields[metric.Column], NumberStyles.Float, CultureInfo.InvariantCulture, out double value) &&
-                    value > 0 && double.IsFinite(value))
+                    value > 0 && value <= 1e9 && double.IsFinite(value))
                     stream.Values.Add(value);
                 else stream.Excluded++;
                 streams[key] = stream;
