@@ -1,6 +1,6 @@
 # Progress against specification
 
-Updated for the benchmark checkpoint. See [HANDOVER.md](HANDOVER.md) for checkpoint details and [TEST_RESULTS.md](TEST_RESULTS.md) for hosted evidence.
+Updated for the network diagnostics checkpoint. See [HANDOVER.md](HANDOVER.md) for checkpoint details and [TEST_RESULTS.md](TEST_RESULTS.md) for hosted evidence.
 
 | Specification section | Status |
 | --- | --- |
@@ -18,7 +18,7 @@ Updated for the benchmark checkpoint. See [HANDOVER.md](HANDOVER.md) for checkpo
 | 12 Input | Partial: pointer speed and keyboard repeat; raw input/device-specific configuration remains |
 | 13 Controller | Partial: XInput monitoring and deadzone preview; mapping output, exact model and profiles remain |
 | 14 Gaming | Outstanding |
-| 15 Network | Partial: local adapter inventory; diagnostics and tuning remain |
+| 15 Network | Partial: adapter details, Wi-Fi quality, throughput, RTT/loss/jitter, manual loaded comparison, IPv4 MTU and direct DNS benchmarks; configuration and advanced network tuning remain |
 | 16 Windows | Partial: desktop effects and 15 documented ADMX candidates (13 matched hosted templates) |
 | 17 Storage | Partial: capacity and disk timeout; health and cleanup remain |
 | 18 Processes/services | Partial: live accessible process sampling and four selected-process controls; persistent rules, startup and services remain |
