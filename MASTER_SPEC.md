@@ -1109,6 +1109,14 @@ Use the exact existing GitHub repository `https://github.com/bIoodling/munii`. D
 ## Design consistency
 Treat the original munii dashboard image (`docs/design/reference-dashboard.png`, plus `reference-screens.png`) as the primary design reference. Every page must preserve its logo, typography, monochrome palette, sidebar, window controls, rounded cards, subtle borders, selected-state glow and bottom action bar. All pages must feel like part of the same application. Both black and white themes keep the same layout, proportions and design language.
 
+## Branding and About
+
+Use **munii tweaks** as the complete wordmark. Centre it vertically alongside the logo. Omit the version line and its spacing everywhere, including the screenshots’ dimmed dialog backgrounds. This rule overrides version labels in the reference artwork.
+
+Only the dedicated **About** view may show software versions or build numbers. Read the app release from application metadata when About opens. Keep the dashboard, sidebar, header, footer, logo, window title, tooltips, notifications and accessibility labels free of release information. On the system card, show the OS family and edition, such as “Windows Pro”. Keep hardware model names and measurements intact.
+
+Verify both themes and all window sizes. Open About, confirm the release matches the build, then return to the dashboard and verify the release is absent from the visual and accessibility trees.
+
 ## Tweak grid
 No vertical list. Responsive grid with 3-4 equally sized cards per row, consistent spacing, perfect alignment. Each card: small icon, tweak name, concise description, compact toggle, optional information button. Search, category filters, independent presets.
 
