@@ -27,7 +27,7 @@ internal record Snapshot(string Cpu, string Memory, string Storage, string Proce
             or System.ComponentModel.Win32Exception) { return "Unavailable"; }
     }
 
-    private static string RecoverySummary()
+    private static string ReadRecoverySummary()
     {
         var root = SettingCatalog.Root;
         var entries = SettingCatalog.All.Where(entry =>
@@ -68,6 +68,6 @@ internal record Snapshot(string Cpu, string Memory, string Storage, string Proce
             Environment.ProcessorCount.ToString("N0"),
             metrics?.GpuBusiestEnginePercent is double gpu ? $"{gpu:0}% busiest engine" : "Unavailable",
             metrics?.DedicatedGpuBytes is double gpuBytes ? $"{gpuBytes / 1073741824d:N2} GB dedicated used" : "Unavailable",
-            Read(RecoverySummary));
+            Read(ReadRecoverySummary));
     }
 }
