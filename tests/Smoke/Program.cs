@@ -30,6 +30,11 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--native-dns")
+        {
+            DnsConfigurationTests.Native(args[1]);
+            return 0;
+        }
         if (args.Length == 2 && args[0] == "--native-display")
         {
             TrialTests.Native(args[1]);
@@ -48,6 +53,7 @@ static class Program
         ProcessTests.Run();
         BenchmarkTests.Run();
         NetworkTests.Run();
+        DnsConfigurationTests.Validate();
         var inventory = HardwareInventory.Capture();
         if (!inventory.Any(card => card.Category == "Processor" && card.Detail.Contains("cores")) ||
             !inventory.Any(card => card.Category == "Memory modules"))
