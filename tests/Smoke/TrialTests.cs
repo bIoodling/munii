@@ -68,7 +68,15 @@ internal static class TrialTests
         string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         try
         {
-            var state = new Values();
+            foreach (var monitor in BrightnessSetting.Available())
+        {
+            if (!BrightnessSetting.IsIdentifier(monitor.Id) || !monitor.Levels.Contains(monitor.Current))
+                throw new Exception("Invalid brightness provider result");
+            if (new BrightnessSetting(monitor.Id).Read() != monitor.Current.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                throw new Exception("Brightness provider read did not match the discovered value");
+        }
+        Console.WriteLine("Passed brightness provider capability query");
+        var state = new Values();
             var temporary = new Setting(state, false);
             var permanent = new Setting(state, true);
             var journal = new ChangeJournal(directory);
