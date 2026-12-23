@@ -132,6 +132,7 @@
    <Button x:Name="Power" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
    <Button x:Name="Inputs" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Keyboard and mouse" Content="&#xE765;" Click="ShowInputs"/>
    <Button x:Name="Controller" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
+   <Button x:Name="Desktop" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
    <Button x:Name="Info" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="About" Content="&#xE946;" Click="ShowAbout"/>
    <Button x:Name="Theme" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="Switch theme" Content="&#xE706;" Click="SwitchTheme"/>
   </DockPanel>

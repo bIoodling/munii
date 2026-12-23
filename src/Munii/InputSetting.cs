@@ -23,6 +23,19 @@ internal sealed class InputSetting(string id, string name, string description,
             0x16, 0x17, 0, 3, false)
     ];
 
+    public static InputSetting[] Desktop => [
+        new("menu-animation", "Menu animation", "Controls animated appearance of native menus.", 0x1002, 0x1003, 0, 1, true),
+        new("combo-animation", "Combo box animation", "Controls slide-open transitions in native combo boxes.", 0x1004, 0x1005, 0, 1, true),
+        new("list-scroll", "List box smooth scrolling", "Controls animated scrolling in native list boxes.", 0x1006, 0x1007, 0, 1, true),
+        new("selection-fade", "Menu selection fade", "Controls whether a selected native menu item fades away.", 0x1014, 0x1015, 0, 1, true),
+        new("tooltip-animation", "Tooltip animation", "Controls animated appearance of native tooltips.", 0x1016, 0x1017, 0, 1, true),
+        new("cursor-shadow", "Cursor shadow", "Controls the visual shadow on the Windows cursor.", 0x101a, 0x101b, 0, 1, true)
+    ];
+
+    public string Display(string value) => Minimum == 0 && Maximum == 1
+        ? value == "0" ? "Off" : "On"
+        : value;
+
     [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool Get(uint action, uint parameter, out int value, uint flags);

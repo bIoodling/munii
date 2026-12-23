@@ -12,21 +12,22 @@ internal sealed class InputWindow : Window
 {
     private bool busy;
 
-    public InputWindow(Window owner)
+    public InputWindow(Window owner, string title = "Keyboard and mouse", InputSetting[]? settings = null)
     {
         Owner = owner;
-        Title = "Keyboard and mouse";
+        Title = title;
         Width = 560;
-        SizeToContent = SizeToContent.Height;
-        ResizeMode = ResizeMode.NoResize;
+        Height = 620;
+        MinHeight = 360;
+        ResizeMode = ResizeMode.CanResize;
         ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Background = (Brush)owner.Resources["Surface"];
         Foreground = (Brush)owner.Resources["Ink"];
         var stack = new StackPanel { Margin = new Thickness(28) };
         stack.Children.Add(new TextBlock { Text = Title, FontSize = 26, FontWeight = FontWeights.SemiBold });
-        foreach (var setting in InputSetting.All) stack.Children.Add(CreateCard(setting));
-        Content = stack;
+        foreach (var setting in settings ?? InputSetting.All) stack.Children.Add(CreateCard(setting));
+        Content = new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         Closing += (_, e) => e.Cancel = busy;
     }
 
@@ -47,7 +48,7 @@ internal sealed class InputWindow : Window
         };
         System.Windows.Automation.AutomationProperties.SetName(slider, setting.Name);
         var selected = new TextBlock();
-        slider.ValueChanged += (_, _) => selected.Text = $"Selected: {slider.Value:0}";
+        slider.ValueChanged += (_, _) => selected.Text = $"Selected: {setting.Display(((int)slider.Value).ToString(CultureInfo.InvariantCulture))}";
         panel.Children.Add(slider);
         panel.Children.Add(selected);
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
@@ -64,9 +65,9 @@ internal sealed class InputWindow : Window
             {
                 current = setting.Read();
                 slider.Value = int.Parse(current, CultureInfo.InvariantCulture);
-                selected.Text = $"Selected: {slider.Value:0}";
+                selected.Text = $"Selected: {setting.Display(((int)slider.Value).ToString(CultureInfo.InvariantCulture))}";
                 var saved = journal.Pending;
-                status.Text = $"Current: {current}" + (saved is null ? "" : $" • Saved original: {saved.Original}");
+                status.Text = $"Current: {setting.Display(current)}" + (saved is null ? "" : $" • Saved original: {setting.Display(saved.Original)}");
                 apply.IsEnabled = slider.IsEnabled = saved is null;
                 restore.IsEnabled = saved is not null;
             }
@@ -85,7 +86,7 @@ internal sealed class InputWindow : Window
         {
             string desired = ((int)slider.Value).ToString(CultureInfo.InvariantCulture);
             if (desired == current) return;
-            if (MessageBox.Show(this, $"Change {setting.Name} from {current} to {desired}?",
+            if (MessageBox.Show(this, $"Change {setting.Name} from {setting.Display(current)} to {setting.Display(desired)}?",
                 "Confirm change", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
                 await Change(() => journal.Apply(setting, current, desired));
         };
