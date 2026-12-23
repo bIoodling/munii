@@ -15,6 +15,7 @@ Get-Content out/ci/tests.txt, out/ci/errors.txt
 if ($test.ExitCode) { throw 'Windows UI tests failed' }
 dotnet publish src/Munii/Munii.csproj -c Release -r win-x64 --self-contained true -o out/app
 if ($LASTEXITCODE) { throw 'Publish failed' }
+Copy-Item LICENSE, THIRD_PARTY_NOTICES.md out/app
 $displayTest = Start-Process 'tests/Smoke/bin/Release/net10.0-windows/Smoke.exe' -ArgumentList '--native-display', (Join-Path $PWD 'out/app/munii.exe') -WindowStyle Hidden -PassThru -RedirectStandardOutput out/ci/display-tests.txt -RedirectStandardError out/ci/display-errors.txt
 if (!$displayTest.WaitForExit(90000)) {
     $displayTest.Kill()
@@ -42,3 +43,19 @@ try {
 $uninstall = Start-Process (Join-Path $installRoot 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
 if ($uninstall.ExitCode -or (Test-Path (Join-Path $installRoot 'munii.exe'))) { throw 'Uninstall test failed' }
 'Passed standalone installer, application launch and uninstall' | Add-Content out/ci/tests.txt
+Compress-Archive -Path 'out/app/*' -DestinationPath 'out/release/munii-portable-x64.zip' -CompressionLevel Optimal -Force
+$portableRoot = Join-Path $env:RUNNER_TEMP 'munii-portable-test'
+Expand-Archive 'out/release/munii-portable-x64.zip' $portableRoot
+$portable = Start-Process (Join-Path $portableRoot 'munii.exe') -PassThru
+try {
+    Start-Sleep -Seconds 5
+    if ($portable.HasExited) { throw 'Portable application exited unexpectedly' }
+} finally {
+    if (!$portable.HasExited) { [void]$portable.CloseMainWindow(); if (!$portable.WaitForExit(10000)) { $portable.Kill() } }
+}
+'Passed portable archive launch' | Add-Content out/ci/tests.txt
+Get-ChildItem out/release -File | Where-Object { $_.Extension -in '.exe', '.zip' } | Sort-Object Name | ForEach-Object {
+    $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash.ToLowerInvariant()
+    "$hash  $($_.Name)"
+} | Set-Content out/release/SHA256SUMS.txt -Encoding ascii
+
