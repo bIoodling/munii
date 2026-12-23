@@ -30,6 +30,7 @@ static class Program
     [STAThread]
     static int Main()
     {
+        JournalTests.Run();
         var app = new Application();
         var window = new Shell(persistTheme: false);
         var release = typeof(Shell).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
