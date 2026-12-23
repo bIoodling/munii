@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,11 +19,19 @@ internal static class DisplayTrial
 
     public static Guid Start(DisplayMonitor monitor, DisplayMode desired, string? applicationPath = null)
     {
-        var id = DisplaySetting.Identifier(monitor);
+        return StartRequest(DisplaySetting.Identifier(monitor), DisplaySetting.Encode(monitor.Current), DisplaySetting.Encode(desired), applicationPath);
+    }
+
+    public static Guid StartBrightness(BrightnessMonitor monitor, byte desired) =>
+        StartRequest(monitor.Id, monitor.Current.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            desired.ToString(System.Globalization.CultureInfo.InvariantCulture), null);
+
+    private static Guid StartRequest(string id, string original, string desired, string? applicationPath)
+    {
         var token = Guid.NewGuid();
         var path = DirectoryFor(token);
         Directory.CreateDirectory(path);
-        var request = new DisplayTrialRequest(id, DisplaySetting.Encode(monitor.Current), DisplaySetting.Encode(desired), DateTime.UtcNow);
+        var request = new DisplayTrialRequest(id, original, desired, DateTime.UtcNow);
         File.WriteAllText(Path.Combine(path, "request.json"), JsonSerializer.Serialize(request));
         var executable = applicationPath ?? Environment.ProcessPath ?? throw new InvalidOperationException("Application path unavailable");
         using var process = Process.Start(new ProcessStartInfo(executable)
@@ -73,16 +82,29 @@ internal static class DisplayTrial
         {
             var request = JsonSerializer.Deserialize<DisplayTrialRequest>(File.ReadAllText(Path.Combine(path, "request.json")))
                 ?? throw new InvalidOperationException("Invalid display trial");
-            if (!DisplaySetting.IsIdentifier(request.Id) || request.CreatedUtc > DateTime.UtcNow ||
+            if ((!DisplaySetting.IsIdentifier(request.Id) && !BrightnessSetting.IsIdentifier(request.Id)) || request.CreatedUtc > DateTime.UtcNow ||
                 DateTime.UtcNow - request.CreatedUtc > TimeSpan.FromMinutes(2))
                 throw new InvalidOperationException("Display trial request expired or invalid");
             File.Delete(Path.Combine(path, "request.json"));
-            var temporary = new DisplaySetting(request.Id, false);
-            var permanent = new DisplaySetting(request.Id);
-            if (permanent.Registered() != request.Original)
-                throw new InvalidOperationException("Current mode differs from the saved Windows mode; resolve it in Windows Settings first.");
-            var display = temporary.Resolve();
-            DisplayEngine.Test(display.Device, DisplaySetting.Decode(request.Desired));
+            ISetting temporary, permanent;
+            if (DisplaySetting.IsIdentifier(request.Id))
+            {
+                var displaySetting = new DisplaySetting(request.Id, false);
+                var persistentDisplay = new DisplaySetting(request.Id);
+                if (persistentDisplay.Registered() != request.Original)
+                    throw new InvalidOperationException("Current mode differs from the saved Windows mode; resolve it in Windows Settings first.");
+                DisplayEngine.Test(displaySetting.Resolve().Device, DisplaySetting.Decode(request.Desired));
+                temporary = displaySetting;
+                permanent = persistentDisplay;
+            }
+            else
+            {
+                var monitor = BrightnessSetting.Available().SingleOrDefault(m => m.Id == request.Id)
+                    ?? throw new InvalidOperationException("Brightness monitor unavailable");
+                if (!byte.TryParse(request.Desired, out var level) || level < 10 || !monitor.Levels.Contains(level))
+                    throw new InvalidOperationException("Brightness level is not supported or would make the display too dark.");
+                temporary = permanent = new BrightnessSetting(request.Id);
+            }
             bool kept = Journal(request.Id).Trial(temporary, permanent, request.Original, request.Desired, () =>
             {
                 var timer = Stopwatch.StartNew();
@@ -96,7 +118,7 @@ internal static class DisplayTrial
                 }
                 return false;
             });
-            Publish(path, "finished", kept ? "Display mode saved and verified." : "Original display mode restored.");
+            Publish(path, "finished", kept ? "Display change verified." : "Original display setting restored.");
             return 0;
         }
         catch (Exception e)
