@@ -15,6 +15,15 @@ Get-Content out/ci/tests.txt, out/ci/errors.txt
 if ($test.ExitCode) { throw 'Windows UI tests failed' }
 dotnet publish src/Munii/Munii.csproj -c Release -r win-x64 --self-contained true -o out/app
 if ($LASTEXITCODE) { throw 'Publish failed' }
+$displayTest = Start-Process 'tests/Smoke/bin/Release/net10.0-windows/Smoke.exe' -ArgumentList '--native-display', (Join-Path $PWD 'out/app/munii.exe') -WindowStyle Hidden -PassThru -RedirectStandardOutput out/ci/display-tests.txt -RedirectStandardError out/ci/display-errors.txt
+if (!$displayTest.WaitForExit(90000)) {
+    $displayTest.Kill()
+    throw 'Native display test timed out'
+}
+$displayTest.WaitForExit()
+Get-Content out/ci/display-tests.txt, out/ci/display-errors.txt
+if ($displayTest.ExitCode) { throw 'Native display test failed' }
+
 
 $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
 if (!(Test-Path $compiler)) { throw 'Inno Setup compiler unavailable' }
