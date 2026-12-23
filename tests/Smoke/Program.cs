@@ -33,6 +33,7 @@ static class Program
         JournalTests.Run();
         PowerTests.Run();
         InputTests.Run();
+        RecoveryTests.Run();
         if (ControllerMonitor.Normalize(0, 0, 0.15) != (0d, 0d) ||
             ControllerMonitor.Normalize(short.MinValue, 0, 0.15) != (-1d, 0d) ||
             ControllerMonitor.Normalize(short.MaxValue, 0, 0.15) != (1d, 0d))

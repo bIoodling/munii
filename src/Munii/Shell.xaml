@@ -31,7 +31,7 @@
   <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
    <Setter Property="FontSize" Value="19"/>
-   <Setter Property="Height" Value="48"/>
+   <Setter Property="Height" Value="40"/>
    <Setter Property="Margin" Value="8,4"/>
    <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
   </Style>
@@ -127,12 +127,13 @@
    <Button x:Name="SizeButton" AutomationProperties.Name="Maximise" Content="&#xE922;" Click="ResizeWindow"/>
    <Button AutomationProperties.Name="Close" Content="&#xE8BB;" Click="ExitApp"/>
   </StackPanel>
-  <DockPanel Grid.Row="1" Grid.RowSpan="2" Margin="0,18,0,9" LastChildFill="False">
+  <DockPanel Grid.Row="1" Grid.RowSpan="2" Margin="0,8,0,8" LastChildFill="False">
    <Button x:Name="Home" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
    <Button x:Name="Power" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
    <Button x:Name="Inputs" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Keyboard and mouse" Content="&#xE765;" Click="ShowInputs"/>
    <Button x:Name="Controller" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
    <Button x:Name="Desktop" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
+   <Button x:Name="Recovery" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Recovery" Content="&#xE777;" Click="ShowRecovery"/>
    <Button x:Name="Info" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="About" Content="&#xE946;" Click="ShowAbout"/>
    <Button x:Name="Theme" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="Switch theme" Content="&#xE706;" Click="SwitchTheme"/>
   </DockPanel>
