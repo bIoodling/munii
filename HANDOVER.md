@@ -49,3 +49,7 @@ Six independently reversible native desktop preferences cover menu and combo box
 ## Recovery center checkpoint
 
 The catalog identifies all supported settings, categories, journal directories, documentation and benefit limitations. The Recovery window reads actual values and saved originals, detects external changes, and supports individual and multi-setting restoration. It retains records for conflicts and confirms the journal still matches the preview while holding its exclusive lock. Tests use isolated fixtures for multi-setting recovery; native write/restore tests cover the underlying adapters. Backup import/export, session history, system restore points and emergency recovery remain outstanding.
+
+## Display detection checkpoint
+
+The Display panel uses native display-device and graphics-mode enumeration and draws the detected desktop arrangement at relative pixel scale. Users can select a reported graphics mode and perform the documented CDS_TEST compatibility query without changing the display. Mode changes, timed rollback, physical monitor dimensions, scaling, HDR and vendor controls are outstanding. CI checks the native structure size and queries devices; actual multi-monitor hardware validation remains outstanding. Next implement timed mode changes and a durable recovery path.

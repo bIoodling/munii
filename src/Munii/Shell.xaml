@@ -127,15 +127,20 @@
    <Button x:Name="SizeButton" AutomationProperties.Name="Maximise" Content="&#xE922;" Click="ResizeWindow"/>
    <Button AutomationProperties.Name="Close" Content="&#xE8BB;" Click="ExitApp"/>
   </StackPanel>
-  <DockPanel Grid.Row="1" Grid.RowSpan="2" Margin="0,8,0,8" LastChildFill="False">
-   <Button x:Name="Home" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
-   <Button x:Name="Power" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
-   <Button x:Name="Inputs" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Keyboard and mouse" Content="&#xE765;" Click="ShowInputs"/>
-   <Button x:Name="Controller" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
-   <Button x:Name="Desktop" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
-   <Button x:Name="Recovery" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Recovery" Content="&#xE777;" Click="ShowRecovery"/>
+  <DockPanel Grid.Row="1" Grid.RowSpan="2" Margin="0,8,0,8" LastChildFill="True">
    <Button x:Name="Info" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="About" Content="&#xE946;" Click="ShowAbout"/>
    <Button x:Name="Theme" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="Switch theme" Content="&#xE706;" Click="SwitchTheme"/>
+   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+   <Button x:Name="Home" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
+   <Button x:Name="Display" Style="{StaticResource Icon}" ToolTip="Display" Content="&#xE7F4;" Click="ShowDisplay"/>
+   <Button x:Name="Power" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
+   <Button x:Name="Inputs" Style="{StaticResource Icon}" ToolTip="Keyboard and mouse" Content="&#xE765;" Click="ShowInputs"/>
+   <Button x:Name="Controller" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
+   <Button x:Name="Desktop" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
+   <Button x:Name="Recovery" Style="{StaticResource Icon}" ToolTip="Recovery" Content="&#xE777;" Click="ShowRecovery"/>
+    </StackPanel>
+   </ScrollViewer>
   </DockPanel>
   <ScrollViewer x:Name="Scroll" Grid.Column="1" Grid.Row="1" VerticalScrollBarVisibility="Auto">
    <ContentControl x:Name="Page" HorizontalContentAlignment="Stretch"/>
