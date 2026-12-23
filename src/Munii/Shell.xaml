@@ -110,7 +110,7 @@
   <Border Grid.RowSpan="3" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Line}"/>
   <Path Data="M1,26 L14,5 L17,19 L34,1 L32,23" Stroke="{DynamicResource Ink}" StrokeThickness="4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
   <TextBlock Grid.Column="1" VerticalAlignment="Center" FontSize="18" FontWeight="Light" Margin="24,0"><Run FontWeight="SemiBold">munii</Run> tweaks</TextBlock>
-  <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True" FontFamily="Segoe MDL2 Assets" Margin="0,5,6,0">
+  <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True" TextElement.FontFamily="Segoe MDL2 Assets" Margin="0,5,6,0">
    <Button AutomationProperties.Name="Minimise" Content="&#xE921;" Click="Minimise"/>
    <Button x:Name="SizeButton" AutomationProperties.Name="Maximise" Content="&#xE922;" Click="ResizeWindow"/>
    <Button AutomationProperties.Name="Close" Content="&#xE8BB;" Click="ExitApp"/>
