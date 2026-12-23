@@ -108,7 +108,7 @@ internal static class WindowsPolicyCatalog
             return new(definition, null, null, "Installed template mapping differs or requires additional parameters.");
         string? enabled = ParseValue(policy.Element(ns + "enabledValue"), ns);
         string? disabled = ParseValue(policy.Element(ns + "disabledValue"), ns);
-        if (enabled is null || enabled == disabled)
+        if (enabled is null || enabled == disabled || (policy.Element(ns + "disabledValue") is not null && disabled is null))
             return new(definition, null, null, "Installed template does not define a supported simple DWORD policy.");
         return new(definition, enabled, disabled ?? RegistryDwordSetting.Missing, null);
     }
