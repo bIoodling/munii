@@ -21,3 +21,7 @@ The app is read-only apart from its own theme preference. It has no tweak engine
 ## Transactional engine checkpoint
 
 ChangeJournal records an original and desired value before a setting write, verifies writes, and can restore after an interrupted session. It serializes access with an exclusive file lock. An external value change is treated as a conflict and leaves recovery data intact. The engine currently supports one pending change per journal and is not connected to any Windows settings yet. Hosted tests exercise the journal with an isolated fake setting. Next implement supported Windows adapters and the confirmation and restore UI.
+
+## Power plan checkpoint
+
+The Power plans sidebar action enumerates existing Windows schemes, displays the active plan, applies a user-selected plan after confirmation and remembers the original until explicitly restored. No plan is created or assumed compatible. A journal conflict retains recovery data. This is one actual setting, and the alternative plans are values of that setting. Power changes may affect consumption and thermals. Native API references: [Power Scheme Management](https://learn.microsoft.com/en-us/windows/win32/power/managing-power-schemes) and [Power Policy Settings](https://learn.microsoft.com/en-us/windows/win32/power/power-policy-settings). CI checks enumeration and activation/restoration if the hosted machine has an alternate plan. Next expand reversible setting adapters and improve the dashboard and category UI.

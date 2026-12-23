@@ -117,6 +117,7 @@
   </StackPanel>
   <DockPanel Grid.Row="1" Grid.RowSpan="2" Margin="0,18,0,9" LastChildFill="False">
    <Button x:Name="Home" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
+   <Button x:Name="Power" DockPanel.Dock="Top" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
    <Button x:Name="Info" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="About" Content="&#xE946;" Click="ShowAbout"/>
    <Button x:Name="Theme" DockPanel.Dock="Bottom" Style="{StaticResource Icon}" ToolTip="Switch theme" Content="&#xE706;" Click="SwitchTheme"/>
   </DockPanel>
