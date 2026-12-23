@@ -5,15 +5,17 @@ using System.Security.Principal;
 
 namespace Munii;
 
-internal sealed class DnsSetting(Guid adapter, string? helperPath = null) : ISetting
+internal sealed class DnsSetting(Guid adapter, string? helperPath = null) : ICompareSetting
 {
     public string Id => "ipv4-dns-" + adapter.ToString("D");
     public string Read() => DnsConfiguration.Read(adapter);
 
-    public void Write(string value)
+    public void Write(string value) => WriteExpected(Read(), value);
+
+    public void WriteExpected(string expected, string value)
     {
         string desired = DnsConfiguration.Normalize(value);
-        string expected = Read();
+        if (Read() != expected) throw new InvalidOperationException("DNS changed since preview.");
         if (desired == expected) return;
         Invoke(adapter, expected, desired, helperPath);
         if (Read() != desired) throw new InvalidOperationException("The DNS helper did not verify the requested configuration.");
