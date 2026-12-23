@@ -30,7 +30,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: munii-build
-          path: out/
+          path: |
+            out/ci/
+            out/release/
           if-no-files-found: ignore
       - name: Record results on the ci-results branch
         if: always() && github.event_name != 'pull_request'
