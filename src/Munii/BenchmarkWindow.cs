@@ -50,8 +50,8 @@ internal sealed class BenchmarkWindow : Window
         before.Click += async (_, _) => await Capture(true);
         after.Click += async (_, _) => await Capture(false);
         cancel.Click += (_, _) => cancellation?.Cancel();
-        saveSystem.Click += (_, _) => ExportSystem();
-        saveFrames.Click += (_, _) => ExportFrames();
+        saveSystem.Click += async (_, _) => await ExportSystem();
+        saveFrames.Click += async (_, _) => await ExportFrames();
         frameBefore.SelectionChanged += (_, _) => RenderFrames();
         frameAfter.SelectionChanged += (_, _) => RenderFrames();
         chart.SizeChanged += (_, _) => DrawChart();
@@ -78,7 +78,7 @@ internal sealed class BenchmarkWindow : Window
         stack.Children.Add(actions);
         state.Foreground = Foreground;
         stack.Children.Add(state);
-        stack.Children.Add(new TextBlock { Text = "CPU utilization across recorded samples", Foreground = Foreground, Margin = new Thickness(0, 12, 0, 4) });
+        stack.Children.Add(new TextBlock { Text = "CPU utilization across recorded samples (foreground line: baseline; gray line: comparison)", Foreground = Foreground, Margin = new Thickness(0, 12, 0, 4) });
         chart.Background = (Brush)Owner.Resources["Panel"];
         stack.Children.Add(chart);
         stack.Children.Add(systemTable);
@@ -225,9 +225,11 @@ internal sealed class BenchmarkWindow : Window
                 ? "Matching application and metric. Verify workload equivalence before interpreting results."
                 : "Application or metric differs; these measurements should not be compared directly.";
         saveFrames.IsEnabled = first is not null || second is not null;
-        void Row(string name, Func<FrameStats, double?> metric) => TableRow(frameTable, name, Show(a), Show(b));
-        string Show(FrameStats? stats) => stats is not null && metricValue(stats) is double value ? value.ToString("N2") : "Unavailable";
-        double? metricValue(FrameStats stats) => null;
+        void Row(string name, Func<FrameStats, double?> metric)
+        {
+            string Show(FrameStats? stats) => stats is not null && metric(stats) is double value ? value.ToString("N2") : "Unavailable";
+            TableRow(frameTable, name, Show(a), Show(b));
+        }
     }
 
     private void ResetTable(Grid table)
@@ -254,22 +256,25 @@ internal sealed class BenchmarkWindow : Window
         }
     }
 
-    private void ExportSystem() => Save("munii-system-benchmark.json", new { Baseline = baseline, Comparison = comparison });
-    private void ExportFrames()
+    private Task ExportSystem() => Save("munii-system-benchmark.json", new { Baseline = baseline, Comparison = comparison });
+    private Task ExportFrames()
     {
         var first = frameBefore.SelectedItem as FrameStream;
         var second = frameAfter.SelectedItem as FrameStream;
-        Save("munii-frame-benchmark.json", new { Baseline = first, BaselineStatistics = first?.Statistics(), Comparison = second, ComparisonStatistics = second?.Statistics() });
+        return Save("munii-frame-benchmark.json", new { Baseline = first, BaselineStatistics = first?.Statistics(), Comparison = second, ComparisonStatistics = second?.Statistics() });
     }
 
-    private void Save(string filename, object value)
+    private async Task Save(string filename, object value)
     {
         var dialog = new SaveFileDialog { FileName = filename, Filter = "JSON report (*.json)|*.json", AddExtension = true };
         if (dialog.ShowDialog(this) != true) return;
         try
         {
-            using var file = File.Create(dialog.FileName);
-            JsonSerializer.Serialize(file, value, new JsonSerializerOptions { WriteIndented = true });
+            await Task.Run(() =>
+            {
+                using var file = File.Create(dialog.FileName);
+                JsonSerializer.Serialize(file, value, new JsonSerializerOptions { WriteIndented = true });
+            });
         }
         catch (Exception e) { MessageBox.Show(this, e.Message, "Export failed", MessageBoxButton.OK, MessageBoxImage.Warning); }
     }
