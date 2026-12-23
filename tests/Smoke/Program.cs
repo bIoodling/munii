@@ -35,6 +35,11 @@ static class Program
         PolicyTests.Run();
         InputTests.Run();
         RecoveryTests.Run();
+        var inventory = HardwareInventory.Capture();
+        if (!inventory.Any(card => card.Category == "Processor" && card.Detail.Contains("cores")) ||
+            !inventory.Any(card => card.Category == "Memory modules"))
+            throw new Exception("Hardware inventory did not report expected providers");
+        Console.WriteLine("Passed hardware inventory provider queries");
         if (DisplayEngine.NativeModeSize != 220) throw new Exception("Incorrect native DEVMODE layout");
         foreach (var display in DisplayEngine.Monitors())
         {
