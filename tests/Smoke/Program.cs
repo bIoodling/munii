@@ -28,8 +28,13 @@ static class Program
     }
 
     [STAThread]
-    static int Main()
+    static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--native-display")
+        {
+            TrialTests.Native(args[1]);
+            return 0;
+        }
         JournalTests.Run();
         PowerTests.Run();
         PolicyTests.Run();
