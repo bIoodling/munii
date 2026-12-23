@@ -9,7 +9,7 @@ The latest development checkpoint PR #17 passed [hosted Windows CI](https://gith
 | Multi-setting restoration | Passed | Simulated multiple adapters and conflicts |
 | Preset selection/replacement | Passed | Simulated hardware and rollback |
 | Native active plan | Passed | Alternate hosted plan and restoration |
-| CPU/power policy | Partial | 16 AC/DC pairs passed across eight distinct policies; four max-state/max-parking scopes skipped because no alternate compatible value was chosen |
+| CPU/power policy | Partial | 16 AC/DC scopes passed across eight distinct policies; four max-state/max-parking scopes skipped because no alternate compatible value was chosen |
 | Input and desktop effects | Passed | Nine native Windows preference round trips |
 | Hardware inventory and topology | Passed | Actual hosted WMI/native APIs plus synthetic hybrid topology parsing |
 | Graphics adapter enumeration | Passed | Native DXGI hosted virtual adapters |
@@ -19,5 +19,6 @@ The latest development checkpoint PR #17 passed [hosted Windows CI](https://gith
 | Registry policy | Partial | 13 of 15 installed template matches; isolated HKCU DWORD/missing/type tests passed |
 | Staged batch | Passed | Preflight, duplicate and failure rollback fixtures |
 | Installer | Passed | Self-contained x64 setup, launch and uninstall on hosted Windows |
+| Portable archive and checksums | Added | Hosted launch check and generated SHA-256 hashes in packaging workflow |
 
 No game performance benchmark, physical GPU/CPU/controller validation, mixed-DPI screen-reader testing or supported client release matrix is complete.
