@@ -71,6 +71,48 @@ internal sealed class ChangeJournal(string directory)
         }
     }
 
+    public bool Trial(ISetting temporary, ISetting permanent, string expected, string desired, Func<bool> confirm)
+    {
+        using var guard = Lock();
+        if (temporary.Id != permanent.Id || Read() is not null)
+            throw new InvalidOperationException("Restore the existing change before testing another mode.");
+        if (temporary.Read() != expected || permanent.Read() != expected || expected == desired)
+            throw new InvalidOperationException("The display mode changed or the requested mode is already active.");
+        var record = new ChangeRecord(temporary.Id, expected, desired);
+        Save(record);
+        bool persisting = false;
+        try
+        {
+            temporary.Write(desired);
+            Verify(temporary, desired);
+            if (!confirm())
+            {
+                RestoreCore(temporary, record);
+                return false;
+            }
+            Verify(temporary, desired);
+            persisting = true;
+            permanent.Write(desired);
+            Verify(permanent, desired);
+            return true;
+        }
+        catch
+        {
+            // After a persistence attempt the registry may have changed even if the live mode did not.
+            if (persisting)
+            {
+                var current = permanent.Read();
+                if (current != desired && current != expected)
+                    throw new InvalidOperationException("Display changed externally; recovery data retained.");
+                permanent.Write(expected);
+                Verify(permanent, expected);
+                File.Delete(Pathname);
+            }
+            else RestoreCore(temporary, record);
+            throw;
+        }
+    }
+
     public void Replace(ISetting setting, string expected, string desired, ChangeRecord expectedRecord)
     {
         using var guard = Lock();
