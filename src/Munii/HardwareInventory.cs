@@ -92,12 +92,13 @@ internal static class HardwareInventory
                 $"\nOS architecture: {RuntimeInformation.OSArchitecture}"),
             new("Processor", Query("SELECT Name, Manufacturer, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed, L2CacheSize, L3CacheSize, VirtualizationFirmwareEnabled FROM Win32_Processor",
                 item => $"{Format(item["Name"])} ({Format(item["Manufacturer"])})\n{Number(item["NumberOfCores"], "cores")} · {Number(item["NumberOfLogicalProcessors"], "logical processors")}\nMaximum reported clock: {Number(item["MaxClockSpeed"], "MHz")}\nL2: {Number(item["L2CacheSize"], "KB")} · L3: {Number(item["L3CacheSize"], "KB")}\nFirmware virtualization: {Format(item["VirtualizationFirmwareEnabled"])}")),
+            new("CPU topology", Topology()),
+            new("Instruction support", ProcessorTopology.Instructions()),
             new("Memory modules", Query("SELECT DeviceLocator, Capacity, ConfiguredClockSpeed, SMBIOSMemoryType FROM Win32_PhysicalMemory",
                 item => $"{Format(item["DeviceLocator"])} · {Capacity(item["Capacity"])} · {MemoryType(item["SMBIOSMemoryType"])} · {Number(item["ConfiguredClockSpeed"], "MHz reported")}")),
             new("Motherboard", Query("SELECT Manufacturer, Product FROM Win32_BaseBoard",
                 item => $"{Format(item["Manufacturer"])} {Format(item["Product"])}")),
-            new("Graphics adapters", Query("SELECT Name, AdapterCompatibility FROM Win32_VideoController",
-                item => $"{Format(item["Name"])} · {Format(item["AdapterCompatibility"])}")),
+            new("Graphics adapters", Graphics()),
             new("Physical storage", Query("SELECT Model, InterfaceType, Size FROM Win32_DiskDrive",
                 item => $"{Format(item["Model"])} · {Capacity(item["Size"])} · {Format(item["InterfaceType"])}")),
             new("Network adapters", Networks()),
@@ -108,6 +109,25 @@ internal static class HardwareInventory
                 Query("SELECT Name FROM Win32_PointingDevice", item => Format(item["Name"]))),
             new("USB controllers", Query("SELECT Name FROM Win32_USBController", item => Format(item["Name"])))
         ];
+    }
+
+    private static string Topology()
+    {
+        try { return ProcessorTopology.Read().Describe(); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or FormatException)
+        { return "Native topology unavailable"; }
+    }
+
+    internal static string Graphics()
+    {
+        try
+        {
+            var adapters = GraphicsInventory.Read();
+            if (adapters.Count > 0) return string.Join("\n\n", adapters.Select(adapter => adapter.Describe()));
+        }
+        catch (Exception e) when (e is COMException or EntryPointNotFoundException or DllNotFoundException) { }
+        return Query("SELECT Name, AdapterCompatibility FROM Win32_VideoController",
+            item => $"{Format(item["Name"])} · {Format(item["AdapterCompatibility"])} · video memory unavailable");
     }
 
     private static string Chassis(object? value) => uint.TryParse(value?.ToString(), out uint type)
