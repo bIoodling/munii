@@ -141,6 +141,7 @@ public partial class Shell : Window
         else await RefreshAsync();
     }
 
+    private void ShowDesktop(object sender, RoutedEventArgs args) => new InputWindow(this, "Desktop effects", InputSetting.Desktop).ShowDialog();
     private void ShowController(object sender, RoutedEventArgs args) => new ControllerWindow(this).ShowDialog();
     private void ShowInputs(object sender, RoutedEventArgs args) => new InputWindow(this).ShowDialog();
     private void ShowPower(object sender, RoutedEventArgs args) => new PowerWindow(this).ShowDialog();
