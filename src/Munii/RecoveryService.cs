@@ -42,9 +42,9 @@ internal sealed class RecoveryService(string root, IReadOnlyList<SettingEntry> s
             {
                 var entry = settings.Single(s => s.Id == item.Entry.Id);
                 var journal = entry.Journal(root);
-                if (item.Record is null || journal.Pending != item.Record)
+                if (item.Record is null)
                     throw new InvalidOperationException("Recovery record changed since preview. Refresh first.");
-                journal.Restore(entry.Setting);
+                journal.Restore(entry.Setting, item.Record);
                 outcomes.Add(new(entry.Name, true, "Original restored and verified"));
             }
             catch (Exception e) { outcomes.Add(new(item.Entry.Name, false, e.Message)); }
