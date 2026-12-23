@@ -141,6 +141,7 @@ public partial class Shell : Window
         else await RefreshAsync();
     }
 
+    private void ShowController(object sender, RoutedEventArgs args) => new ControllerWindow(this).ShowDialog();
     private void ShowInputs(object sender, RoutedEventArgs args) => new InputWindow(this).ShowDialog();
     private void ShowPower(object sender, RoutedEventArgs args) => new PowerWindow(this).ShowDialog();
     private void ShowAbout(object sender, RoutedEventArgs args) => Navigate(true);
