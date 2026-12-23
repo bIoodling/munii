@@ -1,7 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -109,36 +107,8 @@ internal static class DnsConfiguration
 
     private static void Set(Guid id, string desired)
     {
-        var adapter = Resolve(id);
-        if (desired == Automatic)
-        {
-            // The documented IPv4 interface command clears static DNS without resetting IPv6 or IP settings.
-            int index = adapter.GetIPProperties().GetIPv4Properties().Index;
-            var start = new ProcessStartInfo(System.IO.Path.Combine(Environment.SystemDirectory, "netsh.exe"))
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true
-            };
-            foreach (var argument in new[] { "interface", "ipv4", "set", "dnsservers",
-                "name=" + index.ToString(CultureInfo.InvariantCulture), "source=dhcp" })
-                start.ArgumentList.Add(argument);
-            using var process = Process.Start(start) ?? throw new InvalidOperationException("Cannot reset IPv4 DNS source");
-            var output = process.StandardOutput.ReadToEndAsync();
-            var error = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(15000))
-            {
-                process.Kill();
-                throw new TimeoutException("Windows DNS reset timed out");
-            }
-            _ = output.GetAwaiter().GetResult();
-            _ = error.GetAwaiter().GetResult();
-            if (process.ExitCode != 0) throw new InvalidOperationException($"Windows rejected automatic IPv4 DNS ({process.ExitCode}).");
-            return;
-        }
-
-        IntPtr value = Marshal.StringToHGlobalUni(desired);
+        _ = Resolve(id);
+        IntPtr value = Marshal.StringToHGlobalUni(desired == Automatic ? string.Empty : desired);
         try
         {
             var settings = new Settings { Version = 1, Flags = 2, NameServer = value };
