@@ -85,3 +85,7 @@ Added fifteen documented user-policy definitions for Explorer, taskbar, privacy 
 ## Specification documentation checkpoint
 
 The repository now contains the requested research, architecture, roadmap, progress, tweak inventory, compatibility, testing, limitations, design, changelog and security documents. They distinguish hosted native writes, isolated fixtures, candidate policies and unverified hardware effects. PR #17 matched 13 of 15 installed registry policy templates; the Start tracking and taskbar thumbnails candidates did not qualify on the hosted installation and remain guarded. The full target remains 685 distinct, meaningful and verified tweaks. Next implement measured GPU/VRAM and system diagnostics, close the policy/CPU pair verification gaps, add process/startup controls and continue the remaining feature modules.
+
+## Portable distribution checkpoint
+
+The build now includes the project license and third-party notice file in the payload, compiles setup, creates an x64 portable ZIP, launches the extracted ZIP in CI, and generates SHA256SUMS.txt for both distributables. The Actions artifact contains out/release and out/ci rather than a second copy of the unpacked app. User data remains in local application data in both install modes. ARM64, complete runtime notice auditing, signing and formal release remain unfinished.
