@@ -1,12 +1,13 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 namespace Munii;
 
-internal record Snapshot(string Cpu, string Memory, string Storage, string Processes, string Uptime, string CpuUsage, string Graphics, string LogicalProcessors)
+internal record Snapshot(string Cpu, string Memory, string Storage, string Processes, string Uptime, string CpuUsage, string Graphics, string LogicalProcessors, string GpuUsage = "…", string VideoMemory = "…", string RecoverySummary = "…")
 {
     [StructLayout(LayoutKind.Sequential)]
     private struct MemoryStatus
@@ -26,9 +27,21 @@ internal record Snapshot(string Cpu, string Memory, string Storage, string Proce
             or System.ComponentModel.Win32Exception) { return "Unavailable"; }
     }
 
+    private static string ReadRecoverySummary()
+    {
+        var root = SettingCatalog.Root;
+        var entries = SettingCatalog.All.Where(entry =>
+            File.Exists(Path.Combine(root, entry.JournalFolder, "pending.json"))).ToArray();
+        var records = new RecoveryService(root, entries).Inspect();
+        int applied = records.Count(record => record.Record is not null && record.Error is null && record.Current == record.Record.Desired);
+        return $"{applied} applied · {records.Count - applied} saved or unresolved";
+    }
+
     public static Snapshot Capture()
     {
         var elapsed = TimeSpan.FromMilliseconds(Environment.TickCount64);
+        MetricSample? metrics = null;
+        try { metrics = SystemBenchmark.Capture(); } catch (InvalidOperationException) { }
         return new(
             Read(() => (Registry.GetValue(
                 @"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0",
@@ -51,7 +64,10 @@ internal record Snapshot(string Cpu, string Memory, string Storage, string Proce
                 return processes.Length.ToString("N0");
             }),
             $"{elapsed.Days}d {elapsed.Hours}h {elapsed.Minutes}m",
-            Read(HardwareMetrics.CpuUsage), Read(HardwareInventory.Graphics),
-            Environment.ProcessorCount.ToString("N0"));
+            metrics?.CpuPercent is double cpu ? $"{cpu:0}%" : Read(HardwareMetrics.CpuUsage), Read(HardwareInventory.Graphics),
+            Environment.ProcessorCount.ToString("N0"),
+            metrics?.GpuBusiestEnginePercent is double gpu ? $"{gpu:0}% busiest engine" : "Unavailable",
+            metrics?.DedicatedGpuBytes is double gpuBytes ? $"{gpuBytes / 1073741824d:N2} GB dedicated used" : "Unavailable",
+            Read(ReadRecoverySummary));
     }
 }
