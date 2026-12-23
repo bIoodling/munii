@@ -29,3 +29,7 @@ The Power plans sidebar action enumerates existing Windows schemes, displays the
 ## Hardware overview checkpoint
 
 The dashboard refresh now samples CPU utilisation over 250 ms on its background task, displays the process-visible logical processor count and enumerates graphics adapters using EnumDisplayDevices. Display adapter enumeration can include virtual devices, so GPU memory, architecture and utilisation are still outstanding. No hardware benchmark or driver recommendations are implemented. Next expand hardware capability checks and build the category navigation around genuine settings.
+
+## Keyboard and mouse checkpoint
+
+Three distinct user settings use documented SystemParametersInfo operations: pointer speed, keyboard repeat rate and keyboard repeat delay. Each has its own durable journal and explicit change and restoration confirmation. Values are read directly from Windows. Tests change and restore each value on the hosted runner. These are desktop input preferences, and games using raw input may bypass pointer speed. See [SystemParametersInfo](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow). Controller polling, remapping, raw-input curves and other settings remain outstanding.
