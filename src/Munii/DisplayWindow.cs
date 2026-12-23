@@ -92,7 +92,7 @@ internal sealed class DisplayWindow : Window
                 VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
             var card = new Border { Child = label, Width = display.Current.Width * scale, Height = display.Current.Height * scale,
                 CornerRadius = new CornerRadius(7), Background = (Brush)Owner.Resources["Panel"],
-                BorderBrush = (Brush)Owner.Resources[display == monitors.SelectedItem ? "Ink" : "Line"],
+                BorderBrush = (Brush)Owner.Resources[Equals(display, monitors.SelectedItem) ? "Ink" : "Line"],
                 BorderThickness = new Thickness(2) };
             Canvas.SetLeft(card, (display.X - minX) * scale + 10);
             Canvas.SetTop(card, (display.Y - minY) * scale + 10);
