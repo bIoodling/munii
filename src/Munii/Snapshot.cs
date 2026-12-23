@@ -51,7 +51,7 @@ internal record Snapshot(string Cpu, string Memory, string Storage, string Proce
                 return processes.Length.ToString("N0");
             }),
             $"{elapsed.Days}d {elapsed.Hours}h {elapsed.Minutes}m",
-            Read(HardwareMetrics.CpuUsage), Read(HardwareMetrics.Graphics),
+            Read(HardwareMetrics.CpuUsage), Read(HardwareInventory.Graphics),
             Environment.ProcessorCount.ToString("N0"));
     }
 }
