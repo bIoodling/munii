@@ -46,6 +46,9 @@ internal sealed class DisplayWindow : Window
         actions.Children.Add(apply);
         refresh.Margin = new Thickness(8, 0, 0, 0);
         actions.Children.Add(refresh);
+        var brightness = new Button { Content = "Brightness", Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(8, 0, 0, 0) };
+        brightness.Click += (_, _) => { if (!busy) new BrightnessWindow(this).ShowDialog(); };
+        actions.Children.Add(brightness);
         panel.Children.Add(actions);
         status.Margin = new Thickness(0, 12, 0, 0);
         panel.Children.Add(status);
