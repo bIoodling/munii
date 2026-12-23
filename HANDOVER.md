@@ -16,11 +16,11 @@ The Windows smoke test inspects the rendered visual tree, tooltips and explicit 
 
 ## Remaining work
 
-The app currently has ten reversible settings (six new desktop effects require CI verification on this branch), a native hardware overview, and a hosted-tested self-contained x64 installer. Presets, comprehensive hardware detection, controller remapping, Windows restore points and the full tweak catalog remain outstanding. Keep the design images as references and avoid exposing controls until their actions work.
+The app currently has ten hosted-tested reversible settings, a native hardware overview, and a hosted-tested self-contained x64 installer. Presets, comprehensive hardware detection, controller remapping, Windows restore points and the full tweak catalog remain outstanding. Keep the design images as references and avoid exposing controls until their actions work.
 
 ## Transactional engine checkpoint
 
-ChangeJournal records an original and desired value before a setting write, verifies writes, and can restore after an interrupted session. It serializes access with an exclusive file lock. An external value change is treated as a conflict and leaves recovery data intact. The engine currently supports one pending change per journal and is not connected to any Windows settings yet. Hosted tests exercise the journal with an isolated fake setting. Next implement supported Windows adapters and the confirmation and restore UI.
+ChangeJournal records an original and desired value before a setting write, verifies writes, and can restore after an interrupted session. It serializes access with an exclusive file lock. An external value change is treated as a conflict and leaves recovery data intact. The engine currently supports one pending change per journal and is connected to all ten currently supported settings. Hosted tests exercise the journal with an isolated fake setting. Next implement supported Windows adapters and the confirmation and restore UI.
 
 ## Power plan checkpoint
 
@@ -45,3 +45,7 @@ The Controller sidebar action displays native XInput button, stick and trigger v
 ## Desktop effects checkpoint
 
 Six independently reversible native desktop preferences cover menu and combo box animation, list box scrolling, menu selection fade, tooltip animation and cursor shadow. They change Windows presentation behavior and have no demonstrated game FPS benefit. They are excluded from automatic performance presets until evidence and compatibility rules exist. Next improve catalog metadata and grouping and add display information.
+
+## Recovery center checkpoint
+
+The catalog identifies all supported settings, categories, journal directories, documentation and benefit limitations. The Recovery window reads actual values and saved originals, detects external changes, and supports individual and multi-setting restoration. It retains records for conflicts and confirms the journal still matches the preview while holding its exclusive lock. Tests use isolated fixtures for multi-setting recovery; native write/restore tests cover the underlying adapters. Backup import/export, session history, system restore points and emergency recovery remain outstanding.
