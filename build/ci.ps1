@@ -13,5 +13,23 @@ if (!$test.WaitForExit(60000)) {
 $test.WaitForExit()
 Get-Content out/ci/tests.txt, out/ci/errors.txt
 if ($test.ExitCode) { throw 'Windows UI tests failed' }
-dotnet publish src/Munii/Munii.csproj -c Release --no-build -o out/app
+dotnet publish src/Munii/Munii.csproj -c Release -r win-x64 --self-contained true -o out/app
 if ($LASTEXITCODE) { throw 'Publish failed' }
+
+$compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+if (!(Test-Path $compiler)) { throw 'Inno Setup compiler unavailable' }
+& $compiler build/munii.iss
+if ($LASTEXITCODE) { throw 'Installer compilation failed' }
+$installRoot = Join-Path $env:RUNNER_TEMP 'munii-install-test'
+$setup = Start-Process 'out/release/munii-setup.exe' -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$installRoot`"" -Wait -PassThru
+if ($setup.ExitCode -or !(Test-Path (Join-Path $installRoot 'munii.exe'))) { throw 'Installer test failed' }
+$installed = Start-Process (Join-Path $installRoot 'munii.exe') -PassThru
+try {
+    Start-Sleep -Seconds 5
+    if ($installed.HasExited) { throw 'Installed application exited unexpectedly' }
+} finally {
+    if (!$installed.HasExited) { [void]$installed.CloseMainWindow(); if (!$installed.WaitForExit(10000)) { $installed.Kill() } }
+}
+$uninstall = Start-Process (Join-Path $installRoot 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+if ($uninstall.ExitCode -or (Test-Path (Join-Path $installRoot 'munii.exe'))) { throw 'Uninstall test failed' }
+'Passed standalone installer, application launch and uninstall' | Add-Content out/ci/tests.txt
