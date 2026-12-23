@@ -32,6 +32,7 @@ static class Program
     {
         JournalTests.Run();
         PowerTests.Run();
+        PolicyTests.Run();
         InputTests.Run();
         RecoveryTests.Run();
         if (DisplayEngine.NativeModeSize != 220) throw new Exception("Incorrect native DEVMODE layout");
