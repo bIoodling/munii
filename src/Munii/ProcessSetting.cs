@@ -86,7 +86,7 @@ internal sealed class ProcessSetting(ProcessIdentity identity, ProcessControl co
             using (var owner = new WindowsIdentity(token.DangerousGetHandle()))
             using (var user = WindowsIdentity.GetCurrent())
             {
-                if (owner.User is null || user.User is null || owner.User != user.User)
+                if (owner.User is null || user.User is null || !owner.User.Equals(user.User))
                     throw new InvalidOperationException("Only processes owned by the current user can be adjusted.");
             }
             return handle;
@@ -102,12 +102,13 @@ internal sealed class ProcessSetting(ProcessIdentity identity, ProcessControl co
             case ProcessControl.Priority:
                 uint priority = GetPriorityClass(handle);
                 Check(priority != 0);
-                if (priority is 128 or 256)
+                if (priority is not (32 or 64 or 16384 or 32768))
                     throw new InvalidOperationException("Existing high or realtime priority is outside supported reversible controls.");
                 return priority.ToString(CultureInfo.InvariantCulture);
             case ProcessControl.Affinity:
                 EnsureSingleGroup();
                 Check(GetProcessAffinityMask(handle, out var mask, out _));
+                if (mask == 0) throw new InvalidOperationException("No process affinity mask reported");
                 return ((ulong)mask).ToString("X", CultureInfo.InvariantCulture);
             case ProcessControl.Boost:
                 Check(GetProcessPriorityBoost(handle, out bool disabled));
