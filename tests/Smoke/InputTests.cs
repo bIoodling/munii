@@ -1,13 +1,14 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using Munii;
 
 internal static class InputTests
 {
     public static void Run()
     {
-        foreach (var setting in InputSetting.All)
+        foreach (var setting in InputSetting.All.Concat(InputSetting.Desktop))
         {
             string original = setting.Read();
             int value = int.Parse(original, CultureInfo.InvariantCulture);
