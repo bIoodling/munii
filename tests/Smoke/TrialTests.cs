@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Munii;
 
 internal static class TrialTests
@@ -14,6 +15,29 @@ internal static class TrialTests
             values.Live = value;
             if (persistent) values.Saved = value;
         }
+    }
+
+    public static void Native(string executable)
+    {
+        foreach (var monitor in DisplayEngine.Monitors())
+        {
+            if (monitor.Identity is null || DisplayEngine.Registered(monitor.Device) != monitor.Current) continue;
+            var mode = DisplayEngine.Modes(monitor.Device).FirstOrDefault(m => m != monitor.Current && m.Width >= 800 && m.Height >= 600);
+            if (mode is null) continue;
+            try { DisplayEngine.Test(monitor.Device, mode); }
+            catch (InvalidOperationException) { continue; }
+            Guid token = DisplayTrial.Start(monitor, mode, executable);
+            var result = DisplayTrial.Wait(token, s => s.Phase is "ready" or "failed" or "finished", TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+            if (result.Phase != "ready") throw new Exception("Native display trial failed: " + result.Message);
+            // Intentionally provide no confirmation: the independent process must revert.
+            result = DisplayTrial.Wait(token, s => s.Phase is "failed" or "finished", TimeSpan.FromSeconds(35)).GetAwaiter().GetResult();
+            if (result.Phase != "finished" || DisplayEngine.Read(monitor.Device) != monitor.Current ||
+                DisplayEngine.Registered(monitor.Device) != monitor.Current)
+                throw new Exception("Native display trial did not restore: " + result.Message);
+            Console.WriteLine("Passed independent native display timeout and rollback");
+            return;
+        }
+        Console.WriteLine("Skipped native mode change: no uniquely identified compatible alternate monitor mode on this runner");
     }
 
     public static void Run()
