@@ -30,7 +30,32 @@ internal static class SettingCatalog
             "Advanced", "Select an appropriate energy and performance tradeoff. No FPS increase is guaranteed.") }
         .Concat(InputSetting.All.Select(setting => Create(setting, "Keyboard and mouse")))
         .Concat(InputSetting.Desktop.Select(setting => Create(setting, "Desktop effects")))
+        .Concat(SavedPolicies())
         .ToArray();
+
+    private static IEnumerable<SettingEntry> SavedPolicies()
+    {
+        var directory = Path.Combine(Root, "power-policies");
+        if (!Directory.Exists(directory)) yield break;
+        foreach (var path in Directory.EnumerateDirectories(directory))
+        {
+            var folder = Path.GetFileName(path);
+            if (!File.Exists(Path.Combine(path, "pending.json"))) continue;
+            foreach (var definition in PowerPolicy.Definitions)
+            {
+                var prefix = definition.Id + "-";
+                if (!folder.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                var suffix = folder[prefix.Length..];
+                if (suffix.Length != 39 || !Guid.TryParseExact(suffix[..36], "D", out var plan) ||
+                    (suffix[36..] != "-ac" && suffix[36..] != "-dc")) continue;
+                bool battery = suffix.EndsWith("-dc", StringComparison.Ordinal);
+                var policy = new PowerPolicy(plan, definition, battery);
+                yield return new SettingEntry(policy, definition.Name + (battery ? " (battery)" : " (AC)"),
+                    definition.Category + " · " + plan, definition.Description, Path.Combine("power-policies", folder),
+                    definition.Source, "Advanced", "Controls a documented plan policy. Benefit depends on hardware and workload.");
+            }
+        }
+    }
 
     private static SettingEntry Create(InputSetting setting, string category) =>
         new(setting, setting.Name, category, setting.Description, setting.Id,

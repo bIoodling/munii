@@ -146,6 +146,7 @@ public partial class Shell : Window
     private void ShowDesktop(object sender, RoutedEventArgs args) => new InputWindow(this, "Desktop effects", InputSetting.Desktop).ShowDialog();
     private void ShowController(object sender, RoutedEventArgs args) => new ControllerWindow(this).ShowDialog();
     private void ShowInputs(object sender, RoutedEventArgs args) => new InputWindow(this).ShowDialog();
+    private void ShowPolicies(object sender, RoutedEventArgs args) => new PolicyWindow(this).ShowDialog();
     private void ShowPower(object sender, RoutedEventArgs args) => new PowerWindow(this).ShowDialog();
     private void ShowAbout(object sender, RoutedEventArgs args) => Navigate(true);
     private void ShowHome(object sender, RoutedEventArgs args) => Navigate(false);
