@@ -1,12 +1,19 @@
-# HANDOVER
+# munii tweaks
 
-## Continuation prompt (paste into a new Claude session)
+The first native Windows desktop shell is in `src/Munii`. The original design images remain in `docs/design`. Follow the branding section in `MASTER_SPEC.md` whenever the images differ from the current requirement.
 
-> Continue development of **munii tweaks**, a Windows optimisation app, in https://github.com/bIoodling/munii (do not create another repo; the owner is `bIoodling` with a capital I).
-> First read `HANDOVER.md`, `MASTER_SPEC.md` (full requirements), `PROGRESS.md`, `ARCHITECTURE.md`, `ROADMAP.md` and `KNOWN_LIMITATIONS.md`, and look at `docs/design/*.png` (visual standard).
-> Then continue from "Next task" in this file. Do not restart or rewrite working code. Never add placeholder or fake controls, and never mark untested features as verified.
+## What works in this milestone
 
-## State
-- Branch: `main`
-- Phase: 1 (research and architecture)
-- Next task: create solution skeleton and CI
+- The dashboard reads a snapshot on launch and on Refresh. It uses Windows memory status, processor information, system drive capacity, process count and uptime. There is no background service or continuous monitoring.
+- The sidebar opens About. Escape, Home and Back to dashboard return to the overview. Release metadata is read on entry to About. The dashboard never receives a version field.
+- The theme preference lives in the current user's local application data under `munii/theme.txt`. If a write fails, the theme remains active for the session.
+
+## Build and verification
+
+Use the Windows desktop SDK targeted by `src/Munii/Munii.csproj`. Run `dotnet run --project src/Munii` to launch. Run `./build/ci.ps1` from the repository root in PowerShell on Windows to build, test and publish the framework-dependent application. The existing GitHub workflow uploads `out/app` and the logs and screenshots in `out/ci` as the munii-build artifact.
+
+The Windows smoke test inspects the rendered visual tree, tooltips and explicit accessibility labels on navigation. It disables preference writes. Check the workflow for the result on each commit. Manual inspection with a screen reader, mixed DPI displays and physical hardware remains outstanding.
+
+## Remaining work
+
+The app is read-only apart from its own theme preference. It has no tweak engine, presets, controller editor, restore system or installer. The next development step is a tested change model with explicit compatibility, preview, original-value capture, verification and rollback before enabling any system writes. Keep the design images as references and avoid exposing controls until their actions work.
