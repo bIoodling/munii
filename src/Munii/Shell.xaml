@@ -135,6 +135,7 @@
    <Button x:Name="Home" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
    <Button x:Name="Display" Style="{StaticResource Icon}" ToolTip="Display" Content="&#xE7F4;" Click="ShowDisplay"/>
    <Button x:Name="Power" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
+   <Button x:Name="Policy" Style="{StaticResource Icon}" ToolTip="CPU and power policies" Content="&#xE950;" Click="ShowPolicies"/>
    <Button x:Name="Inputs" Style="{StaticResource Icon}" ToolTip="Keyboard and mouse" Content="&#xE765;" Click="ShowInputs"/>
    <Button x:Name="Controller" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
    <Button x:Name="Desktop" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
