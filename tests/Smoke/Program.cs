@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Munii;
+
+static class Program
+{
+    static IEnumerable<string> Labels(DependencyObject node)
+    {
+        if (node is TextBlock text) yield return text.Text;
+        if (node is FrameworkElement element)
+        {
+            yield return AutomationProperties.GetName(element);
+            yield return AutomationProperties.GetHelpText(element);
+            yield return element.ToolTip?.ToString() ?? "";
+        }
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+            foreach (var label in Labels(VisualTreeHelper.GetChild(node, i)))
+                yield return label;
+    }
+
+    [STAThread]
+    static int Main()
+    {
+        var app = new Application();
+        var window = new Shell(persistTheme: false);
+        var release = typeof(Shell).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
+            .InformationalVersion.Split('+')[0];
+        void Click(string name) => ((Button)window.FindName(name)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        void Check(bool about, string name)
+        {
+            window.UpdateLayout();
+            string labels = string.Join("\n", Labels(window));
+            if (window.Title != "munii tweaks" || labels.Contains(release) != about ||
+                labels.Contains("Windows build") != about || labels.Contains("Processor") == about ||
+                (!about && labels.Contains("Version", StringComparison.OrdinalIgnoreCase)))
+                throw new Exception($"Unexpected UI content on {name}: {labels}");
+            var image = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            image.Render(window);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(image));
+            using var file = File.Create($"out/ci/{name}.png");
+            encoder.Save(file);
+            Console.WriteLine($"Passed {name}");
+        }
+        window.ContentRendered += async (_, _) =>
+        {
+            try
+            {
+                for (int i = 0; i < 200 && !((Button)window.FindName("Action")).IsEnabled; i++)
+                    await System.Threading.Tasks.Task.Delay(50);
+                if (!Labels(window).Any(s => s.StartsWith("Updated at ")))
+                    throw new Exception("Initial dashboard refresh did not finish");
+                foreach (var theme in new[] { "dark", "light" })
+                {
+                    Check(false, theme + "-dashboard");
+                    Click("Info");
+                    Check(true, theme + "-about");
+                    Click("Action");
+                    Check(false, theme + "-return");
+                    Click("Theme");
+                    window.Width = window.MinWidth;
+                    window.Height = window.MinHeight;
+                    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+                }
+                app.Shutdown(0);
+            }
+            catch (Exception error) { Console.Error.WriteLine(error); app.Shutdown(1); }
+        };
+        return app.Run(window);
+    }
+}
