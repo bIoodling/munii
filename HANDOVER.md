@@ -16,7 +16,7 @@ The Windows smoke test inspects the rendered visual tree, tooltips and explicit 
 
 ## Remaining work
 
-The app currently has four verified reversible settings, a native hardware overview, and a hosted-tested self-contained x64 installer. Presets, comprehensive hardware detection, controller remapping, Windows restore points and the full tweak catalog remain outstanding. Keep the design images as references and avoid exposing controls until their actions work.
+The app currently has ten reversible settings (six new desktop effects require CI verification on this branch), a native hardware overview, and a hosted-tested self-contained x64 installer. Presets, comprehensive hardware detection, controller remapping, Windows restore points and the full tweak catalog remain outstanding. Keep the design images as references and avoid exposing controls until their actions work.
 
 ## Transactional engine checkpoint
 
@@ -41,3 +41,7 @@ The build publishes a self-contained Windows x64 directory and compiles a per-us
 ## Controller monitor checkpoint
 
 The Controller sidebar action displays native XInput button, stick and trigger values for up to four slots. A radial deadzone slider changes only the preview. Polling stops on close. The hosted test exercises enumeration and endpoint math, and physical controller verification remains outstanding. Device-wide mappings and virtual controller output are not implemented. See [XInput documentation](https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput).
+
+## Desktop effects checkpoint
+
+Six independently reversible native desktop preferences cover menu and combo box animation, list box scrolling, menu selection fade, tooltip animation and cursor shadow. They change Windows presentation behavior and have no demonstrated game FPS benefit. They are excluded from automatic performance presets until evidence and compatibility rules exist. Next improve catalog metadata and grouping and add display information.
