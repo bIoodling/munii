@@ -11,7 +11,7 @@ internal interface ISetting
     void Write(string value);
 }
 
-internal sealed record ChangeRecord(string Id, string Original, string Desired);
+internal sealed record ChangeRecord(string Id, string Original, string Desired, string? Previous = null);
 
 internal sealed class ChangeJournal(string directory)
 {
@@ -38,7 +38,7 @@ internal sealed class ChangeJournal(string directory)
             ?? throw new InvalidDataException("Invalid restoration record")
         : null;
 
-    private void Save(ChangeRecord record)
+    private void Save(ChangeRecord record, bool replace = false)
     {
         var temporary = Pathname + ".tmp";
         using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -46,7 +46,7 @@ internal sealed class ChangeJournal(string directory)
             JsonSerializer.Serialize(file, record);
             file.Flush(true);
         }
-        File.Move(temporary, Pathname, false);
+        File.Move(temporary, Pathname, replace);
     }
 
     public void Apply(ISetting setting, string expected, string desired)
@@ -71,6 +71,36 @@ internal sealed class ChangeJournal(string directory)
         }
     }
 
+    public void Replace(ISetting setting, string expected, string desired, ChangeRecord expectedRecord)
+    {
+        using var guard = Lock();
+        var record = Read() ?? throw new InvalidOperationException("No saved change to replace");
+        if (record != expectedRecord || record.Id != setting.Id || record.Previous is not null)
+            throw new InvalidOperationException("The existing change is inconsistent or has changed since preview.");
+        if (record.Desired != expected || setting.Read() != expected)
+            throw new InvalidOperationException("The setting changed externally. Restore or resolve it first.");
+        if (expected == desired) return;
+        var transition = new ChangeRecord(setting.Id, record.Original, desired, expected);
+        Save(transition, true);
+        try
+        {
+            setting.Write(desired);
+            Verify(setting, desired);
+            if (desired == record.Original) File.Delete(Pathname);
+            else Save(transition with { Previous = null }, true);
+        }
+        catch
+        {
+            var current = setting.Read();
+            if (current != expected && current != desired)
+                throw new InvalidOperationException("Replacement failed and the setting changed externally. Recovery data retained.");
+            if (current != expected) setting.Write(expected);
+            Verify(setting, expected);
+            Save(record, true);
+            throw;
+        }
+    }
+
     public void Restore(ISetting setting, ChangeRecord? expected = null)
     {
         using var guard = Lock();
@@ -85,7 +115,7 @@ internal sealed class ChangeJournal(string directory)
     private void RestoreCore(ISetting setting, ChangeRecord record)
     {
         var current = setting.Read();
-        if (current != record.Original && current != record.Desired)
+        if (current != record.Original && current != record.Desired && current != record.Previous)
             throw new InvalidOperationException("The setting was changed externally. Restoration record retained.");
         if (current != record.Original) setting.Write(record.Original);
         Verify(setting, record.Original);

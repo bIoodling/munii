@@ -148,6 +148,7 @@ public partial class Shell : Window
     private void ShowController(object sender, RoutedEventArgs args) => new ControllerWindow(this).ShowDialog();
     private void ShowInputs(object sender, RoutedEventArgs args) => new InputWindow(this).ShowDialog();
     private void ShowPolicies(object sender, RoutedEventArgs args) => new PolicyWindow(this).ShowDialog();
+    private void ShowPresets(object sender, RoutedEventArgs args) => new PresetWindow(this).ShowDialog();
     private void ShowPower(object sender, RoutedEventArgs args) => new PowerWindow(this).ShowDialog();
     private void ShowAbout(object sender, RoutedEventArgs args) => Navigate(true);
     private void ShowHome(object sender, RoutedEventArgs args) => Navigate(false);

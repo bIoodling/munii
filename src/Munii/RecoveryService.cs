@@ -7,10 +7,11 @@ namespace Munii;
 internal sealed record RecoveryItem(SettingEntry Entry, ChangeRecord? Record, string? Current, string? Error)
 {
     public bool CanRestore => Record is not null && Error is null &&
-        (Current == Record.Original || Current == Record.Desired);
+        (Current == Record.Original || Current == Record.Desired || Current == Record.Previous);
     public string State => Error is not null ? Error :
         Record is null ? "No saved change" :
         Current == Record.Original ? "Original already active" :
+        Record.Previous is not null && Current == Record.Previous ? "Interrupted replacement" :
         Current == Record.Desired ? "Applied" : "External change — record retained";
 }
 
