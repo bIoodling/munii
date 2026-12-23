@@ -141,6 +141,7 @@ public partial class Shell : Window
         else await RefreshAsync();
     }
 
+    private void ShowPower(object sender, RoutedEventArgs args) => new PowerWindow(this).ShowDialog();
     private void ShowAbout(object sender, RoutedEventArgs args) => Navigate(true);
     private void ShowHome(object sender, RoutedEventArgs args) => Navigate(false);
     private void Minimise(object sender, RoutedEventArgs args) => WindowState = WindowState.Minimized;
