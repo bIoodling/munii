@@ -25,3 +25,7 @@ ChangeJournal records an original and desired value before a setting write, veri
 ## Power plan checkpoint
 
 The Power plans sidebar action enumerates existing Windows schemes, displays the active plan, applies a user-selected plan after confirmation and remembers the original until explicitly restored. No plan is created or assumed compatible. A journal conflict retains recovery data. This is one actual setting, and the alternative plans are values of that setting. Power changes may affect consumption and thermals. Native API references: [Power Scheme Management](https://learn.microsoft.com/en-us/windows/win32/power/managing-power-schemes) and [Power Policy Settings](https://learn.microsoft.com/en-us/windows/win32/power/power-policy-settings). CI checks enumeration and activation/restoration if the hosted machine has an alternate plan. Next expand reversible setting adapters and improve the dashboard and category UI.
+
+## Hardware overview checkpoint
+
+The dashboard refresh now samples CPU utilisation over 250 ms on its background task, displays the process-visible logical processor count and enumerates graphics adapters using EnumDisplayDevices. Display adapter enumeration can include virtual devices, so GPU memory, architecture and utilisation are still outstanding. No hardware benchmark or driver recommendations are implemented. Next expand hardware capability checks and build the category navigation around genuine settings.

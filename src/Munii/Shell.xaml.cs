@@ -103,7 +103,7 @@ public partial class Shell : Window
         }
         else
         {
-            Page.Content = latest ?? new Snapshot("…", "…", "…", "…", "…");
+            Page.Content = latest ?? new Snapshot("…", "…", "…", "…", "…", "…", "…", "…");
         }
         Scroll.ScrollToTop();
         Action.Content = about ? "Back to dashboard" : "Refresh";
