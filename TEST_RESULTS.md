@@ -21,6 +21,6 @@ The latest development checkpoint PR #17 passed [hosted Windows CI](https://gith
 | Installer | Passed | Self-contained x64 setup, launch and uninstall on hosted Windows |
 | Portable archive and checksums | Passed in [PR #18](https://github.com/bIoodling/munii/actions/runs/51376915199) | Hosted launch check and generated SHA-256 hashes in packaging workflow |
 
-The process checkpoint adds actual isolated child process verification and lifetime identity tests; see its CI run for outcome.
+[PR #19](https://github.com/bIoodling/munii/actions/runs/51378252959) passed all four isolated native process controls, restoration and stale lifetime identity tests. The benchmark checkpoint adds synthetic frame statistics, GPU counter aggregation and live PDH sampling tests.
 
 No game performance benchmark, physical GPU/CPU/controller validation, mixed-DPI screen-reader testing or supported client release matrix is complete.
