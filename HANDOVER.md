@@ -53,3 +53,7 @@ The catalog identifies all supported settings, categories, journal directories, 
 ## Display detection checkpoint
 
 The Display panel uses native display-device and graphics-mode enumeration and draws the detected desktop arrangement at relative pixel scale. Users can select a reported graphics mode and perform the documented CDS_TEST compatibility query without changing the display. Mode changes, timed rollback, physical monitor dimensions, scaling, HDR and vendor controls are outstanding. CI checks the native structure size and queries devices; actual multi-monitor hardware validation remains outstanding. Next implement timed mode changes and a durable recovery path.
+
+## CPU and power policy checkpoint
+
+Ten distinct documented policies expose separate AC and DC values on a selected installed power plan. They cover minimum/maximum processor state, energy preference, minimum/maximum unparked cores, boost policy, display and sleep timeout, disk idle timeout and PCIe link power saving. Supported ranges and paired min/max constraints are checked, Windows failures are surfaced, and recovery records include the plan and source. AC and DC values are different configuration scopes of a single policy, not counted as extra tweaks. Hosted tests duplicate a plan, write and restore both available scopes, then remove the inactive duplicate. Physical CPU efficiency/boost and OEM support or performance gains remain unverified. Next add hardware capability discovery, broader validated policies and preset planning.
