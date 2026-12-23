@@ -9,4 +9,7 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.16" />
+  </ItemGroup>
 </Project>

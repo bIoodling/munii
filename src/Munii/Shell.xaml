@@ -133,6 +133,7 @@
    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
     <StackPanel>
    <Button x:Name="Home" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
+   <Button x:Name="Hardware" Style="{StaticResource Icon}" ToolTip="Hardware" Content="&#xE964;" Click="ShowHardware"/>
    <Button x:Name="Display" Style="{StaticResource Icon}" ToolTip="Display" Content="&#xE7F4;" Click="ShowDisplay"/>
    <Button x:Name="Power" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
    <Button x:Name="Policy" Style="{StaticResource Icon}" ToolTip="CPU and power policies" Content="&#xE950;" Click="ShowPolicies"/>
