@@ -19,6 +19,8 @@ The latest development checkpoint PR #17 passed [hosted Windows CI](https://gith
 | Registry policy | Partial | 13 of 15 installed template matches; isolated HKCU DWORD/missing/type tests passed |
 | Staged batch | Passed | Preflight, duplicate and failure rollback fixtures |
 | Installer | Passed | Self-contained x64 setup, launch and uninstall on hosted Windows |
-| Portable archive and checksums | Added | Hosted launch check and generated SHA-256 hashes in packaging workflow |
+| Portable archive and checksums | Passed in [PR #18](https://github.com/bIoodling/munii/actions/runs/51376915199) | Hosted launch check and generated SHA-256 hashes in packaging workflow |
+
+The process checkpoint adds actual isolated child process verification and lifetime identity tests; see its CI run for outcome.
 
 No game performance benchmark, physical GPU/CPU/controller validation, mixed-DPI screen-reader testing or supported client release matrix is complete.

@@ -89,3 +89,7 @@ The repository now contains the requested research, architecture, roadmap, progr
 ## Portable distribution checkpoint
 
 The build now includes the project license and third-party notice file in the payload, compiles setup, creates an x64 portable ZIP, launches the extracted ZIP in CI, and generates SHA256SUMS.txt for both distributables. The Actions artifact contains out/release and out/ci rather than a second copy of the unpacked app. User data remains in local application data in both install modes. ARM64, complete runtime notice auditing, signing and formal release remain unfinished.
+
+## Process controls checkpoint
+
+The Processes panel samples CPU utilization and working/private memory for accessible running processes. It exposes four lifetime-scoped controls: priority class (idle/below normal/normal/above normal), single-processor-group affinity, dynamic priority boost and memory priority. Native setters validate current-user ownership, reject critical/protected processes and verify the process creation time against the same native handle, preventing PID reuse. Recovery entries are keyed to the exact PID and creation time; changes end with the process and do not create launch rules. CI starts a disposable child process, applies and restores supported values, and checks stale identity rejection. Startup/service/task management, durable per-executable rules, expired record archival, publisher verification and EcoQoS are still outstanding.

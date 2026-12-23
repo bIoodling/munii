@@ -36,7 +36,23 @@ internal static class SettingCatalog
         .Concat(WindowsPolicyCatalog.Definitions.Select(WindowsPolicyWindow.Entry))
         .Concat(SavedPolicies())
         .Concat(SavedDisplays())
+        .Concat(SavedProcesses())
         .ToArray();
+
+    private static IEnumerable<SettingEntry> SavedProcesses()
+    {
+        var directory = Path.Combine(Root, "process-recovery");
+        if (!Directory.Exists(directory)) yield break;
+        foreach (var path in Directory.EnumerateDirectories(directory))
+        {
+            string id = Path.GetFileName(path);
+            if (!File.Exists(Path.Combine(path, "pending.json")) || !ProcessSetting.TryParse(id, out var setting) || setting is null) continue;
+            yield return new SettingEntry(setting, "Process " + setting.Control, "Processes",
+                "A lifetime-scoped process change. Exited processes cannot retain changes.",
+                Path.Combine("process-recovery", id), "https://learn.microsoft.com/en-us/windows/win32/api/_processthreadsapi/",
+                "Advanced", "Controls scheduling or memory priority for the selected running process.");
+        }
+    }
 
     private static IEnumerable<SettingEntry> SavedDisplays()
     {

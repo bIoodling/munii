@@ -1,13 +1,13 @@
 # Progress against specification
 
-Updated after PR #17. See [HANDOVER.md](HANDOVER.md) for checkpoint details and [TEST_RESULTS.md](TEST_RESULTS.md) for hosted evidence.
+Updated for the process controls checkpoint. See [HANDOVER.md](HANDOVER.md) for checkpoint details and [TEST_RESULTS.md](TEST_RESULTS.md) for hosted evidence.
 
 | Specification section | Status |
 | --- | --- |
 | 1 Research | Initial competitor/API survey documented; individual mechanisms and reproducible performance evidence still incomplete |
 | 2 UI/design | Partial: WPF two-theme shell; main layout, full grid system, custom dialogs and accessibility need work |
 | 3 Hardware | Partial: native CPU and DXGI, WMI, display enumeration, power/network; more capabilities and physical devices remain |
-| 4 Engine | Partial: native setting abstraction, journals, batch rollback, 35+ distinct candidates; target and metadata incomplete |
+| 4 Engine | Partial: native setting abstraction, journals, batch rollback, 41 distinct candidates; target and metadata incomplete |
 | 5 Presets | Partial: installed power plan presets and durable switching |
 | 6 Dashboard | Partial: CPU/memory/storage/process/uptime/graphics snapshot |
 | 7 Display | Partial: native layout read, tested modes, timed rollback/persistence, WMI brightness; arrangement writes, advanced colors, HDR/VRR remain |
@@ -21,7 +21,7 @@ Updated after PR #17. See [HANDOVER.md](HANDOVER.md) for checkpoint details and 
 | 15 Network | Partial: local adapter inventory; diagnostics and tuning remain |
 | 16 Windows | Partial: desktop effects and 15 documented ADMX candidates (13 matched hosted templates) |
 | 17 Storage | Partial: capacity and disk timeout; health and cleanup remain |
-| 18 Processes/services | Partial: process count; process management, startup and services remain |
+| 18 Processes/services | Partial: live accessible process sampling and four selected-process controls; persistent rules, startup and services remain |
 | 19 Audio | Partial: WMI device names; endpoint controls and diagnostics remain |
 | 20 Advanced/kernel | Partial: native topology; diagnostics, justified settings remain |
 | 21 Backup/restoration | Partial: individual, selected/all restoration, persistent records, failure and interrupted trial handling |
