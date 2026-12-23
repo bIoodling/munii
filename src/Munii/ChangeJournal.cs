@@ -71,10 +71,12 @@ internal sealed class ChangeJournal(string directory)
         }
     }
 
-    public void Restore(ISetting setting)
+    public void Restore(ISetting setting, ChangeRecord? expected = null)
     {
         using var guard = Lock();
         var record = Read() ?? throw new InvalidOperationException("No saved change");
+        if (expected is not null && expected != record)
+            throw new InvalidOperationException("Recovery record changed since preview. Refresh first.");
         if (setting.Id != record.Id)
             throw new InvalidOperationException("Invalid setting for this restoration record");
         RestoreCore(setting, record);
