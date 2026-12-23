@@ -97,7 +97,7 @@ internal sealed class NetworkWindow : Window
         root.Children.Add(new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
         Content = root;
 
-        adapters.SelectionChanged += (_, _) => ShowAdapter();
+        adapters.SelectionChanged += async (_, _) => await ShowAdapter();
         Loaded += async (_, _) => await Load(CancellationToken.None);
         Closing += (_, e) => { if (running is not null) { running.Cancel(); e.Cancel = true; } };
     }
@@ -152,10 +152,10 @@ internal sealed class NetworkWindow : Window
         var inventory = await Task.Run(NetworkInventory.Read, token);
         adapters.ItemsSource = inventory;
         adapters.SelectedItem = inventory.FirstOrDefault(a => a.Id == selected) ?? inventory.FirstOrDefault();
-        ShowAdapter();
+        await ShowAdapter();
     }
 
-    private void ShowAdapter()
+    private async Task ShowAdapter()
     {
         if (adapters.SelectedItem is not NetworkLink selected)
         {
@@ -165,7 +165,10 @@ internal sealed class NetworkWindow : Window
         link.Text = $"{selected.Description} · {selected.Type} · {selected.State}\nLink rate: {(selected.Speed > 0 ? (selected.Speed / 1000000d).ToString("N0") + " Mbps" : "Unavailable")}\nIPv4 MTU: {selected.Ipv4Mtu?.ToString() ?? "Unavailable"} · IPv6 MTU: {selected.Ipv6Mtu?.ToString() ?? "Unavailable"}";
         if (selected.Type == "Wireless80211")
         {
-            var wifi = NetworkInventory.Wifi(selected);
+            WifiQuality? wifi = null;
+            try { wifi = await Task.Run(() => NetworkInventory.Wifi(selected)); }
+            catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) { }
+            if ((adapters.SelectedItem as NetworkLink)?.Id != selected.Id) return;
             link.Text += wifi is null ? "\nWi-Fi quality unavailable (driver or location permission)" :
                 $"\nSignal: {wifi.SignalPercent}% · Rx {wifi.ReceiveKbps / 1000d:N0} Mbps · Tx {wifi.TransmitKbps / 1000d:N0} Mbps";
         }
