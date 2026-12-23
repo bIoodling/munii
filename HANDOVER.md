@@ -33,3 +33,7 @@ The dashboard refresh now samples CPU utilisation over 250 ms on its background 
 ## Keyboard and mouse checkpoint
 
 Three distinct user settings use documented SystemParametersInfo operations: pointer speed, keyboard repeat rate and keyboard repeat delay. Each has its own durable journal and explicit change and restoration confirmation. Values are read directly from Windows. Tests change and restore each value on the hosted runner. These are desktop input preferences, and games using raw input may bypass pointer speed. See [SystemParametersInfo](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow). Controller polling, remapping, raw-input curves and other settings remain outstanding.
+
+## Installer checkpoint
+
+The build publishes a self-contained Windows x64 directory and compiles a per-user installer with Inno Setup. Installation and uninstall are tested in a temporary runner directory, including launching the installed application. Theme and recovery records are preserved in the separate local application data directory to avoid losing originals. The installer is unsigned and physical Windows 11 and Windows 10 client testing remain outstanding. No release tag is created until release requirements are satisfied. Next expand the setting catalog, improve the main UI, and implement controller and display management.
