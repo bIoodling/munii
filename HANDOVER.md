@@ -16,7 +16,7 @@ The Windows smoke test inspects the rendered visual tree, tooltips and explicit 
 
 ## Remaining work
 
-The app is read-only apart from its own theme preference. It has no tweak engine, presets, controller editor, restore system or installer. The next development step is a tested change model with explicit compatibility, preview, original-value capture, verification and rollback before enabling any system writes. Keep the design images as references and avoid exposing controls until their actions work.
+The app currently has four verified reversible settings, a native hardware overview, and a hosted-tested self-contained x64 installer. Presets, comprehensive hardware detection, controller remapping, Windows restore points and the full tweak catalog remain outstanding. Keep the design images as references and avoid exposing controls until their actions work.
 
 ## Transactional engine checkpoint
 
@@ -37,3 +37,7 @@ Three distinct user settings use documented SystemParametersInfo operations: poi
 ## Installer checkpoint
 
 The build publishes a self-contained Windows x64 directory and compiles a per-user installer with Inno Setup. Installation and uninstall are tested in a temporary runner directory, including launching the installed application. Theme and recovery records are preserved in the separate local application data directory to avoid losing originals. The installer is unsigned and physical Windows 11 and Windows 10 client testing remain outstanding. No release tag is created until release requirements are satisfied. Next expand the setting catalog, improve the main UI, and implement controller and display management.
+
+## Controller monitor checkpoint
+
+The Controller sidebar action displays native XInput button, stick and trigger values for up to four slots. A radial deadzone slider changes only the preview. Polling stops on close. The hosted test exercises enumeration and endpoint math, and physical controller verification remains outstanding. Device-wide mappings and virtual controller output are not implemented. See [XInput documentation](https://learn.microsoft.com/en-us/windows/win32/xinput/getting-started-with-xinput).
