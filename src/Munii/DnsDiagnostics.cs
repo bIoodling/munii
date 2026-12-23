@@ -157,7 +157,7 @@ internal static class DnsDiagnostics
         }
         catch (OperationCanceledException) when (!userToken.IsCancellationRequested)
         { return new(resolver.Address.ToString(), null, "Timed out"); }
-        catch (Exception e) when (e is IOException or SocketException)
+        catch (Exception e) when (e is IOException or SocketException or InvalidDataException)
         { return new(resolver.Address.ToString(), null, e.Message); }
     }
 
