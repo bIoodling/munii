@@ -148,6 +148,7 @@ public partial class Shell : Window
 
     private void ShowHardware(object sender, RoutedEventArgs args) => new InventoryWindow(this).ShowDialog();
     private void ShowDisplay(object sender, RoutedEventArgs args) => new DisplayWindow(this).ShowDialog();
+    private void ShowProcesses(object sender, RoutedEventArgs args) => new ProcessWindow(this).ShowDialog();
     private void ShowRecovery(object sender, RoutedEventArgs args) => new RecoveryWindow(this).ShowDialog();
     private void ShowWindowsPolicies(object sender, RoutedEventArgs args) => new WindowsPolicyWindow(this).ShowDialog();
     private void ShowDesktop(object sender, RoutedEventArgs args) => new InputWindow(this, "Desktop effects", InputSetting.Desktop).ShowDialog();
