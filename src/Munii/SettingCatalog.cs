@@ -12,6 +12,7 @@ internal sealed record SettingEntry(ISetting Setting, string Name, string Catego
     public ChangeJournal Journal(string root) => new(Path.Combine(root, JournalFolder));
     public string Display(string value)
     {
+        if (Setting is RegistryDwordSetting) return RegistryDwordSetting.Display(value);
         if (Setting is InputSetting input) return input.Display(value);
         if (Setting is DisplaySetting)
             return DisplaySetting.Decode(value).ToString();
@@ -32,6 +33,7 @@ internal static class SettingCatalog
             "Advanced", "Select an appropriate energy and performance tradeoff. No FPS increase is guaranteed.") }
         .Concat(InputSetting.All.Select(setting => Create(setting, "Keyboard and mouse")))
         .Concat(InputSetting.Desktop.Select(setting => Create(setting, "Desktop effects")))
+        .Concat(WindowsPolicyCatalog.Definitions.Select(WindowsPolicyWindow.Entry))
         .Concat(SavedPolicies())
         .Concat(SavedDisplays())
         .ToArray();
