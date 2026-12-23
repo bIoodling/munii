@@ -74,24 +74,24 @@ internal sealed class BrightnessSetting(string id) : ISetting
         if (!Resolve().Levels.Contains(desired)) throw new InvalidOperationException("Brightness level is no longer supported");
         using var query = Query("SELECT Active, InstanceName FROM WmiMonitorBrightnessMethods");
         using var results = query.Get();
-        bool found = false;
+        var paths = new List<ManagementPath>();
         foreach (ManagementObject method in results)
         {
             using (method)
             {
                 if (method["Active"] is not true || method["InstanceName"] is not string instance || Identity(instance) != id)
                     continue;
-                if (found) throw new InvalidOperationException("Ambiguous brightness provider");
-                using var parameters = method.GetMethodParameters("WmiSetBrightness");
-                parameters["Timeout"] = 0u;
-                parameters["Brightness"] = desired;
-                using var outcome = method.InvokeMethod("WmiSetBrightness", parameters, null);
-                if (Convert.ToUInt32(outcome["ReturnValue"], CultureInfo.InvariantCulture) != 0)
-                    throw new InvalidOperationException("Windows rejected the brightness value");
-                found = true;
+                paths.Add(new ManagementPath(method.Path.Path));
             }
         }
-        if (!found) throw new InvalidOperationException("The brightness control method is unavailable");
+        if (paths.Count != 1) throw new InvalidOperationException("Brightness control method unavailable or ambiguous");
+        using var control = new ManagementObject(paths[0]);
+        using var parameters = control.GetMethodParameters("WmiSetBrightness");
+        parameters["Timeout"] = 0u;
+        parameters["Brightness"] = desired;
+        using var outcome = control.InvokeMethod("WmiSetBrightness", parameters, null);
+        if (Convert.ToUInt32(outcome["ReturnValue"], CultureInfo.InvariantCulture) != 0)
+            throw new InvalidOperationException("Windows rejected the brightness value");
         for (int i = 0; i < 10; i++)
         {
             if (Resolve().Current == desired) return;
