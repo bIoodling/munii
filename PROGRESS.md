@@ -1,6 +1,6 @@
 # Progress against specification
 
-Updated for the process controls checkpoint. See [HANDOVER.md](HANDOVER.md) for checkpoint details and [TEST_RESULTS.md](TEST_RESULTS.md) for hosted evidence.
+Updated for the benchmark checkpoint. See [HANDOVER.md](HANDOVER.md) for checkpoint details and [TEST_RESULTS.md](TEST_RESULTS.md) for hosted evidence.
 
 | Specification section | Status |
 | --- | --- |
@@ -9,10 +9,10 @@ Updated for the process controls checkpoint. See [HANDOVER.md](HANDOVER.md) for 
 | 3 Hardware | Partial: native CPU and DXGI, WMI, display enumeration, power/network; more capabilities and physical devices remain |
 | 4 Engine | Partial: native setting abstraction, journals, batch rollback, 41 distinct candidates; target and metadata incomplete |
 | 5 Presets | Partial: installed power plan presets and durable switching |
-| 6 Dashboard | Partial: CPU/memory/storage/process/uptime/graphics snapshot |
+| 6 Dashboard | Partial: CPU/memory/storage/process/uptime/graphics snapshot, GPU/VRAM counters, recovery summary |
 | 7 Display | Partial: native layout read, tested modes, timed rollback/persistence, WMI brightness; arrangement writes, advanced colors, HDR/VRR remain |
 | 8 CPU | Partial: processor power state, parking, boost, EPP and topology |
-| 9 GPU | Partial: adapter inventory and memory capacity; vendor profiles and utilization remain |
+| 9 GPU | Partial: adapter inventory and memory capacity, measured utilization where counter instances exist; vendor profiles remain |
 | 10 Memory | Partial: installed RAM and pressure signal; diagnostics and configuration remain |
 | 11 Power | Partial: plan selection and ten distinct AC/DC policy settings; more settings and OEM support remain |
 | 12 Input | Partial: pointer speed and keyboard repeat; raw input/device-specific configuration remains |
@@ -27,7 +27,7 @@ Updated for the process controls checkpoint. See [HANDOVER.md](HANDOVER.md) for 
 | 21 Backup/restoration | Partial: individual, selected/all restoration, persistent records, failure and interrupted trial handling |
 | 22 Persistence | Partial: data independent of installer; uninstall options, profiles and broader recovery remain |
 | 23 Background | Implemented for current persistent features; optional remapping/cursor components not implemented |
-| 24 Benchmarks | Outstanding |
+| 24 Benchmarks | Partial: repeatable system sampling and local PresentMon CSV analysis; automated frame capture, network/DPC/power/thermal measurements and real workload validation remain |
 | 25 Intelligence | Partial: detection, basic conflict handling; full search, diagnostics, reports and recommendations remain |
 | 26 Resource targets | Unmeasured beyond hosted smoke; measure before claiming |
 | 27 Security/privacy | Partial: user-scope only, allowlisted adapters, no telemetry; helper and security tests remain |
