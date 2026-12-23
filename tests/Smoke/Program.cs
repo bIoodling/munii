@@ -28,14 +28,20 @@ static class Program
     }
 
     [STAThread]
-    static int Main()
+    static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--native-display")
+        {
+            TrialTests.Native(args[1]);
+            return 0;
+        }
         JournalTests.Run();
         PowerTests.Run();
         PolicyTests.Run();
         InputTests.Run();
         RecoveryTests.Run();
         PresetTests.Run();
+        TrialTests.Run();
         var inventory = HardwareInventory.Capture();
         if (!inventory.Any(card => card.Category == "Processor" && card.Detail.Contains("cores")) ||
             !inventory.Any(card => card.Category == "Memory modules"))

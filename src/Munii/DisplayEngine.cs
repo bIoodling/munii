@@ -11,7 +11,7 @@ internal sealed record DisplayMode(int Width, int Height, int Hertz, int Bits, i
     public override string ToString() => $"{Width} × {Height} · {Hertz} Hz";
 }
 
-internal sealed record DisplayMonitor(string Device, string Name, string Adapter, bool Primary, int X, int Y, DisplayMode Current)
+internal sealed record DisplayMonitor(string Device, string Name, string Adapter, bool Primary, int X, int Y, DisplayMode Current, string? Identity = null)
 {
     public override string ToString() => Name + (Primary ? " (primary)" : "");
 }
@@ -79,10 +79,13 @@ internal static class DisplayEngine
             var mode = NewMode();
             if (!EnumDisplaySettings(adapter.Name, -1, ref mode)) continue;
             var monitor = NewDevice();
-            string name = EnumDisplayDevices(adapter.Name, 0, ref monitor, 0) &&
+            bool found = EnumDisplayDevices(adapter.Name, 0, ref monitor, 1);
+            var additional = NewDevice();
+            bool sharedSource = EnumDisplayDevices(adapter.Name, 1, ref additional, 1);
+            string name = found &&
                 !string.IsNullOrWhiteSpace(monitor.Description) ? monitor.Description : adapter.Name;
             monitors.Add(new(adapter.Name, name, adapter.Description, (adapter.Flags & 4) != 0,
-                mode.PositionX, mode.PositionY, Convert(mode)));
+                mode.PositionX, mode.PositionY, Convert(mode), found && !sharedSource && !string.IsNullOrWhiteSpace(monitor.Id) ? monitor.Id : null));
         }
         return monitors;
     }
@@ -109,6 +112,23 @@ internal static class DisplayEngine
         var mode = Prepare(device, desired);
         int result = ChangeDisplaySettingsEx(device, ref mode, IntPtr.Zero, 2, IntPtr.Zero);
         if (result != 0) throw new InvalidOperationException($"Windows rejected the display mode ({result})");
+    }
+
+    public static DisplayMode Registered(string device)
+    {
+        var mode = NewMode();
+        if (!EnumDisplaySettings(device, -2, ref mode))
+            throw new InvalidOperationException("Saved display mode unavailable");
+        return Convert(mode);
+    }
+
+    public static void Set(string device, DisplayMode desired, bool persistent)
+    {
+        var mode = Prepare(device, desired);
+        int result = ChangeDisplaySettingsEx(device, ref mode, IntPtr.Zero, persistent ? 1u : 0u, IntPtr.Zero);
+        if (result != 0) throw new InvalidOperationException($"Windows did not apply the display mode ({result})");
+        if (Read(device) != desired || (persistent && Registered(device) != desired))
+            throw new InvalidOperationException("Windows display mode verification failed");
     }
 
     private static DevMode Prepare(string device, DisplayMode desired)

@@ -16,6 +16,7 @@ internal sealed class DisplayWindow : Window
     private readonly Canvas layout = new() { Height = 180 };
     private readonly Button refresh = new() { Content = "Refresh monitors", Padding = new Thickness(14, 8, 14, 8) };
     private readonly Button test = new() { Content = "Test selected mode", Padding = new Thickness(14, 8, 14, 8) };
+    private readonly Button apply = new() { Content = "Try and apply", Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(8, 0, 0, 0) };
     private bool busy;
 
     public DisplayWindow(Window owner)
@@ -42,6 +43,7 @@ internal sealed class DisplayWindow : Window
         panel.Children.Add(modes);
         var actions = new WrapPanel();
         actions.Children.Add(test);
+        actions.Children.Add(apply);
         refresh.Margin = new Thickness(8, 0, 0, 0);
         actions.Children.Add(refresh);
         panel.Children.Add(actions);
@@ -52,6 +54,8 @@ internal sealed class DisplayWindow : Window
         refresh.Click += async (_, _) => await Load();
         monitors.SelectionChanged += async (_, _) => { if (!busy) await LoadModes(); };
         test.Click += async (_, _) => await Test();
+        apply.Click += async (_, _) => await Apply();
+        modes.SelectionChanged += (_, _) => UpdateApply();
         Closing += (_, e) => e.Cancel = busy;
         layout.SizeChanged += (_, _) => Draw();
     }
@@ -60,6 +64,7 @@ internal sealed class DisplayWindow : Window
     {
         busy = !enabled;
         monitors.IsEnabled = modes.IsEnabled = test.IsEnabled = refresh.IsEnabled = enabled;
+        UpdateApply();
     }
 
     private async Task Load()
@@ -121,6 +126,43 @@ internal sealed class DisplayWindow : Window
         }
         catch (Exception e) { status.Text = e.Message; modes.ItemsSource = null; }
         finally { Enable(true); test.IsEnabled = modes.Items.Count > 0; }
+    }
+
+    private void UpdateApply() =>
+        apply.IsEnabled = !busy && monitors.SelectedItem is DisplayMonitor monitor && monitor.Identity is not null &&
+            modes.SelectedItem is DisplayMode mode && mode != monitor.Current;
+
+    private async Task Apply()
+    {
+        if (monitors.SelectedItem is not DisplayMonitor monitor || modes.SelectedItem is not DisplayMode mode ||
+            monitor.Identity is null || monitor.Current == mode) return;
+        if (MessageBox.Show(this, $"Try {mode}? The original mode will return after 20 seconds unless confirmed. Restore any previous munii display change before selecting another.",
+            "Confirm display test", MessageBoxButton.OKCancel, MessageBoxImage.Warning) != MessageBoxResult.OK) return;
+        Enable(false);
+        Guid token = Guid.Empty;
+        try
+        {
+            token = await Task.Run(() => DisplayTrial.Start(monitor, mode));
+            var state = await DisplayTrial.Wait(token, s => s.Phase is "ready" or "failed" or "finished", TimeSpan.FromSeconds(15));
+            if (state.Phase == "ready")
+            {
+                bool keep = new DisplayConfirmWindow(this, state.DeadlineUtc).ShowDialog() == true;
+                if (keep) DisplayTrial.Confirm(token);
+                else DisplayTrial.Cancel(token);
+                state = await DisplayTrial.Wait(token, s => s.Phase is "failed" or "finished", TimeSpan.FromSeconds(30));
+            }
+            await Load();
+            status.Text = state.Message;
+        }
+        catch (Exception e)
+        {
+            if (token != Guid.Empty)
+            {
+                try { DisplayTrial.Cancel(token); } catch (System.IO.IOException) { }
+            }
+            status.Text = e.Message;
+        }
+        finally { Enable(true); }
     }
 
     private async Task Test()

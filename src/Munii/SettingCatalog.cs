@@ -13,6 +13,8 @@ internal sealed record SettingEntry(ISetting Setting, string Name, string Catego
     public string Display(string value)
     {
         if (Setting is InputSetting input) return input.Display(value);
+        if (Setting is DisplaySetting)
+            return DisplaySetting.Decode(value).ToString();
         if (Setting is PowerPlan)
             return PowerPlan.Available().FirstOrDefault(plan => plan.Id == value)?.Name ?? value;
         return value;
@@ -31,7 +33,24 @@ internal static class SettingCatalog
         .Concat(InputSetting.All.Select(setting => Create(setting, "Keyboard and mouse")))
         .Concat(InputSetting.Desktop.Select(setting => Create(setting, "Desktop effects")))
         .Concat(SavedPolicies())
+        .Concat(SavedDisplays())
         .ToArray();
+
+    private static IEnumerable<SettingEntry> SavedDisplays()
+    {
+        var directory = Path.Combine(Root, "display-recovery");
+        if (!Directory.Exists(directory)) yield break;
+        foreach (var path in Directory.EnumerateDirectories(directory))
+        {
+            string id = Path.GetFileName(path);
+            if (!DisplaySetting.IsIdentifier(id) || !File.Exists(Path.Combine(path, "pending.json"))) continue;
+            yield return new SettingEntry(new DisplaySetting(id), "Display mode", "Display",
+                "Restores a verified graphics mode on the same identified monitor.",
+                Path.Combine("display-recovery", id),
+                "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-changedisplaysettingsexw",
+                "Advanced", "Changes display resolution and refresh rate using installed driver modes.");
+        }
+    }
 
     private static IEnumerable<SettingEntry> SavedPolicies()
     {
