@@ -17,3 +17,7 @@ The Windows smoke test inspects the rendered visual tree, tooltips and explicit 
 ## Remaining work
 
 The app is read-only apart from its own theme preference. It has no tweak engine, presets, controller editor, restore system or installer. The next development step is a tested change model with explicit compatibility, preview, original-value capture, verification and rollback before enabling any system writes. Keep the design images as references and avoid exposing controls until their actions work.
+
+## Transactional engine checkpoint
+
+ChangeJournal records an original and desired value before a setting write, verifies writes, and can restore after an interrupted session. It serializes access with an exclusive file lock. An external value change is treated as a conflict and leaves recovery data intact. The engine currently supports one pending change per journal and is not connected to any Windows settings yet. Hosted tests exercise the journal with an isolated fake setting. Next implement supported Windows adapters and the confirmation and restore UI.
