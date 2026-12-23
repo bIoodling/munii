@@ -24,3 +24,5 @@ The latest development checkpoint PR #17 passed [hosted Windows CI](https://gith
 [PR #19](https://github.com/bIoodling/munii/actions/runs/51378252959) passed all four isolated native process controls, restoration and stale lifetime identity tests. [PR #20](https://github.com/bIoodling/munii/actions/runs/51380110614) passed frame statistics, GPU counter aggregation and live PDH CPU/memory sampling with GPU counter instances available. Network checkpoint adds native loopback RTT/DF and controlled local DNS query coverage.
 
 No game performance benchmark, physical GPU/CPU/controller validation, mixed-DPI screen-reader testing or supported client release matrix is complete.
+
+[PR #21](https://github.com/bIoodling/munii/actions/runs/51381831360) passed native loopback ICMP/DF, validated local DNS packet handling and adapter enumeration. The privileged DNS checkpoint adds native source/list reads, helper argument rejection and an inactive adapter write/restore integration attempt.
