@@ -31,6 +31,7 @@ static class Program
     static int Main()
     {
         JournalTests.Run();
+        PowerTests.Run();
         var app = new Application();
         var window = new Shell(persistTheme: false);
         var release = typeof(Shell).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
