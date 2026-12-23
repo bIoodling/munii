@@ -179,7 +179,7 @@ internal sealed class NetworkWindow : Window
     private async Task SampleRate()
     {
         if (adapters.SelectedItem is not NetworkLink selected) return;
-        ShowAdapter();
+        await ShowAdapter();
         var value = await NetworkInventory.SampleRate(selected.Id);
         link.Text += value is null ? "\nTraffic rate unavailable" :
             $"\nActual sampled traffic: download {value.ReceiveMbps:N2} Mbps · upload {value.SendMbps:N2} Mbps";
