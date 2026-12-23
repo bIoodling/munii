@@ -1,0 +1,98 @@
+using System;
+using System.IO;
+using System.Text.Json;
+
+namespace Munii;
+
+internal interface ISetting
+{
+    string Id { get; }
+    string Read();
+    void Write(string value);
+}
+
+internal sealed record ChangeRecord(string Id, string Original, string Desired);
+
+internal sealed class ChangeJournal(string directory)
+{
+    public ChangeRecord? Pending
+    {
+        get
+        {
+            using var guard = Lock();
+            return Read();
+        }
+    }
+
+    private string Pathname => Path.Combine(directory, "pending.json");
+
+    private FileStream Lock()
+    {
+        Directory.CreateDirectory(directory);
+        return new FileStream(Path.Combine(directory, "journal.lock"),
+            FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    private ChangeRecord? Read() => File.Exists(Pathname)
+        ? JsonSerializer.Deserialize<ChangeRecord>(File.ReadAllText(Pathname))
+            ?? throw new InvalidDataException("Invalid restoration record")
+        : null;
+
+    private void Save(ChangeRecord record)
+    {
+        var temporary = Pathname + ".tmp";
+        using (var file = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            JsonSerializer.Serialize(file, record);
+            file.Flush(true);
+        }
+        File.Move(temporary, Pathname, false);
+    }
+
+    public void Apply(ISetting setting, string expected, string desired)
+    {
+        using var guard = Lock();
+        if (Read() is not null)
+            throw new InvalidOperationException("Restore the existing change first");
+        if (setting.Read() != expected)
+            throw new InvalidOperationException("The setting changed since preview. Refresh and try again.");
+        if (expected == desired) return;
+        var record = new ChangeRecord(setting.Id, expected, desired);
+        Save(record);
+        try
+        {
+            setting.Write(desired);
+            Verify(setting, desired);
+        }
+        catch
+        {
+            RestoreCore(setting, record);
+            throw;
+        }
+    }
+
+    public void Restore(ISetting setting)
+    {
+        using var guard = Lock();
+        var record = Read() ?? throw new InvalidOperationException("No saved change");
+        if (setting.Id != record.Id)
+            throw new InvalidOperationException("Invalid setting for this restoration record");
+        RestoreCore(setting, record);
+    }
+
+    private void RestoreCore(ISetting setting, ChangeRecord record)
+    {
+        var current = setting.Read();
+        if (current != record.Original && current != record.Desired)
+            throw new InvalidOperationException("The setting was changed externally. Restoration record retained.");
+        if (current != record.Original) setting.Write(record.Original);
+        Verify(setting, record.Original);
+        File.Delete(Pathname);
+    }
+
+    private static void Verify(ISetting setting, string value)
+    {
+        if (setting.Read() != value)
+            throw new IOException("The setting did not match the requested value");
+    }
+}
