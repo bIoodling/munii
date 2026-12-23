@@ -16,7 +16,7 @@ The Windows smoke test inspects the rendered visual tree, tooltips and explicit 
 
 ## Remaining work
 
-The app currently has ten hosted-tested reversible settings, a native hardware overview, and a hosted-tested self-contained x64 installer. Presets, comprehensive hardware detection, controller remapping, Windows restore points and the full tweak catalog remain outstanding. Keep the design images as references and avoid exposing controls until their actions work.
+The app currently has twenty implemented reversible settings (eighteen verified by writes on the hosted runner; two maximum CPU policies need a constrained alternative test), a native hardware overview, and a hosted-tested self-contained x64 installer. Presets, comprehensive hardware detection, controller remapping, Windows restore points and the full tweak catalog remain outstanding. Keep the design images as references and avoid exposing controls until their actions work.
 
 ## Transactional engine checkpoint
 
@@ -57,3 +57,7 @@ The Display panel uses native display-device and graphics-mode enumeration and d
 ## CPU and power policy checkpoint
 
 Ten distinct documented policies expose separate AC and DC values on a selected installed power plan. They cover minimum/maximum processor state, energy preference, minimum/maximum unparked cores, boost policy, display and sleep timeout, disk idle timeout and PCIe link power saving. Supported ranges and paired min/max constraints are checked, Windows failures are surfaced, and recovery records include the plan and source. AC and DC values are different configuration scopes of a single policy, not counted as extra tweaks. Hosted tests duplicate a plan, write and restore both available scopes, then remove the inactive duplicate. Physical CPU efficiency/boost and OEM support or performance gains remain unverified. Next add hardware capability discovery, broader validated policies and preset planning.
+
+## Hardware inventory checkpoint
+
+The Hardware page collects documented WMI properties, Windows power status and network interface information on demand in a background task. Includes CPU sockets, reported cores/thread counts and caches, RAM module capacity/type/reported speed, board and computer model, GPU names, disk capacities, adapter link status, battery status, audio and USB/input device names. Serial numbers, IP addresses and version information are omitted from the panel. No driver or firmware version data is displayed outside About. Provider errors are explicit. GPU VRAM, precise storage bus, CPU hybrid/cache topology, thermal monitoring and physical compatibility testing remain outstanding. Microsoft System.Management provides WMI access. Next add native topology and accurate adapter-memory data, then use verified capabilities in presets.
