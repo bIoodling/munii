@@ -33,6 +33,12 @@ static class Program
         JournalTests.Run();
         PowerTests.Run();
         InputTests.Run();
+        if (ControllerMonitor.Normalize(0, 0, 0.15) != (0d, 0d) ||
+            ControllerMonitor.Normalize(short.MinValue, 0, 0.15) != (-1d, 0d) ||
+            ControllerMonitor.Normalize(short.MaxValue, 0, 0.15) != (1d, 0d))
+            throw new Exception("Controller deadzone normalization failed");
+        for (uint slot = 0; slot < 4; slot++) ControllerMonitor.Read(slot);
+        Console.WriteLine("Passed controller enumeration and deadzone math");
         var app = new Application();
         var window = new Shell(persistTheme: false);
         var release = typeof(Shell).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!
