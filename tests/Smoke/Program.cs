@@ -47,6 +47,7 @@ static class Program
         BatchTests.Run();
         ProcessTests.Run();
         BenchmarkTests.Run();
+        NetworkTests.Run();
         var inventory = HardwareInventory.Capture();
         if (!inventory.Any(card => card.Category == "Processor" && card.Detail.Contains("cores")) ||
             !inventory.Any(card => card.Category == "Memory modules"))
