@@ -43,7 +43,16 @@ internal static class SettingCatalog
         foreach (var path in Directory.EnumerateDirectories(directory))
         {
             string id = Path.GetFileName(path);
-            if (!DisplaySetting.IsIdentifier(id) || !File.Exists(Path.Combine(path, "pending.json"))) continue;
+            if (!File.Exists(Path.Combine(path, "pending.json"))) continue;
+            if (BrightnessSetting.IsIdentifier(id))
+            {
+                yield return new SettingEntry(new BrightnessSetting(id), "Display brightness", "Display",
+                    "Restores the saved brightness level of the identified WMI monitor.", Path.Combine("display-recovery", id),
+                    "https://learn.microsoft.com/en-us/windows/win32/wmicoreprov/wmimonitorbrightness",
+                    "Advanced", "Adjusts actual hardware brightness where Windows exposes controls.");
+                continue;
+            }
+            if (!DisplaySetting.IsIdentifier(id)) continue;
             yield return new SettingEntry(new DisplaySetting(id), "Display mode", "Display",
                 "Restores a verified graphics mode on the same identified monitor.",
                 Path.Combine("display-recovery", id),

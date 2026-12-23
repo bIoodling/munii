@@ -35,6 +35,29 @@ internal static class TrialTests
                 DisplayEngine.Registered(monitor.Device) != monitor.Current)
                 throw new Exception("Native display trial did not restore: " + result.Message);
             Console.WriteLine("Passed independent native display timeout and rollback");
+            token = DisplayTrial.Start(monitor, mode, executable);
+            result = DisplayTrial.Wait(token, s => s.Phase is "ready" or "failed" or "finished", TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+            if (result.Phase != "ready") throw new Exception("Native display confirmation failed: " + result.Message);
+            try
+            {
+                DisplayTrial.Confirm(token);
+                result = DisplayTrial.Wait(token, s => s.Phase is "failed" or "finished", TimeSpan.FromSeconds(30)).GetAwaiter().GetResult();
+                if (result.Phase != "finished" || DisplayEngine.Read(monitor.Device) != mode ||
+                    DisplayEngine.Registered(monitor.Device) != mode)
+                    throw new Exception("Confirmed native mode was not persistent: " + result.Message);
+                var setting = new DisplaySetting(DisplaySetting.Identifier(monitor));
+                DisplayTrial.Journal(setting.Id).Restore(setting);
+                if (DisplayEngine.Read(monitor.Device) != monitor.Current ||
+                    DisplayEngine.Registered(monitor.Device) != monitor.Current)
+                    throw new Exception("Confirmed native mode could not restore");
+                Console.WriteLine("Passed independent native display confirmation and persistent restoration");
+            }
+            finally
+            {
+                if (DisplayEngine.Read(monitor.Device) != monitor.Current ||
+                    DisplayEngine.Registered(monitor.Device) != monitor.Current)
+                    DisplayEngine.Set(monitor.Device, monitor.Current, true);
+            }
             return;
         }
         Console.WriteLine("Skipped native mode change: no uniquely identified compatible alternate monitor mode on this runner");
@@ -45,7 +68,15 @@ internal static class TrialTests
         string directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         try
         {
-            var state = new Values();
+            foreach (var monitor in BrightnessSetting.Available())
+        {
+            if (!BrightnessSetting.IsIdentifier(monitor.Id) || !monitor.Levels.Contains(monitor.Current))
+                throw new Exception("Invalid brightness provider result");
+            if (new BrightnessSetting(monitor.Id).Read() != monitor.Current.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                throw new Exception("Brightness provider read did not match the discovered value");
+        }
+        Console.WriteLine("Passed brightness provider capability query");
+        var state = new Values();
             var temporary = new Setting(state, false);
             var permanent = new Setting(state, true);
             var journal = new ChangeJournal(directory);
