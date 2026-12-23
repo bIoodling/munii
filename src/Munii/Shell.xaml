@@ -71,7 +71,19 @@
      <TextBlock Style="{StaticResource LabelText}" Text="Processor"/>
      <TextBlock Style="{StaticResource ValueText}" Text="{Binding Cpu}"/>
     </StackPanel></Border>
+    <Border Style="{StaticResource Card}"><StackPanel>
+     <TextBlock Style="{StaticResource LabelText}" Text="Graphics adapters"/>
+     <TextBlock Style="{StaticResource ValueText}" Text="{Binding Graphics}"/>
+    </StackPanel></Border>
     <UniformGrid Columns="2">
+     <Border Style="{StaticResource Card}"><StackPanel>
+      <TextBlock Style="{StaticResource LabelText}" Text="CPU utilisation"/>
+      <TextBlock Style="{StaticResource ValueText}" Text="{Binding CpuUsage}"/>
+     </StackPanel></Border>
+     <Border Style="{StaticResource Card}"><StackPanel>
+      <TextBlock Style="{StaticResource LabelText}" Text="Logical processors"/>
+      <TextBlock Style="{StaticResource ValueText}" Text="{Binding LogicalProcessors}"/>
+     </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
       <TextBlock Style="{StaticResource LabelText}" Text="Memory"/>
       <TextBlock Style="{StaticResource ValueText}" Text="{Binding Memory}"/>
