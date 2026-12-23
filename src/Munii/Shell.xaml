@@ -142,6 +142,7 @@
    <Button x:Name="Controller" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
    <Button x:Name="WindowsPolicies" Style="{StaticResource Icon}" ToolTip="Windows policies" Content="&#xE713;" Click="ShowWindowsPolicies"/>
    <Button x:Name="Desktop" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
+   <Button x:Name="Processes" Style="{StaticResource Icon}" ToolTip="Processes" Content="&#xE9D9;" Click="ShowProcesses"/>
    <Button x:Name="Recovery" Style="{StaticResource Icon}" ToolTip="Recovery" Content="&#xE777;" Click="ShowRecovery"/>
     </StackPanel>
    </ScrollViewer>
