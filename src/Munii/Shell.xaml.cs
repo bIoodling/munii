@@ -21,7 +21,12 @@ public partial class Shell : Window
     private readonly bool persist;
 
     [STAThread]
-    public static void Main() => new Application().Run(new Shell());
+    public static int Main(string[] args)
+    {
+        if (args.Length == 2 && args[0] == "--display-trial" && Guid.TryParseExact(args[1], "N", out var token))
+            return DisplayTrial.Run(token);
+        return new Application().Run(new Shell());
+    }
 
     public Shell(bool persistTheme = true)
     {
