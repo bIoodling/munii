@@ -16,7 +16,7 @@ internal static class DisplayTrial
     public static ChangeJournal Journal(string id) => new(Path.Combine(SettingCatalog.Root, "display-recovery", id));
     private static string StateFile(string path) => Path.Combine(path, "status.json");
 
-    public static Guid Start(DisplayMonitor monitor, DisplayMode desired)
+    public static Guid Start(DisplayMonitor monitor, DisplayMode desired, string? applicationPath = null)
     {
         var id = DisplaySetting.Identifier(monitor);
         var token = Guid.NewGuid();
@@ -24,7 +24,7 @@ internal static class DisplayTrial
         Directory.CreateDirectory(path);
         var request = new DisplayTrialRequest(id, DisplaySetting.Encode(monitor.Current), DisplaySetting.Encode(desired), DateTime.UtcNow);
         File.WriteAllText(Path.Combine(path, "request.json"), JsonSerializer.Serialize(request));
-        var executable = Environment.ProcessPath ?? throw new InvalidOperationException("Application path unavailable");
+        var executable = applicationPath ?? Environment.ProcessPath ?? throw new InvalidOperationException("Application path unavailable");
         using var process = Process.Start(new ProcessStartInfo(executable)
         {
             UseShellExecute = false,
