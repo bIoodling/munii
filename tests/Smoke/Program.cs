@@ -34,6 +34,14 @@ static class Program
         PowerTests.Run();
         InputTests.Run();
         RecoveryTests.Run();
+        if (DisplayEngine.NativeModeSize != 220) throw new Exception("Incorrect native DEVMODE layout");
+        foreach (var display in DisplayEngine.Monitors())
+        {
+            if (display.Current.Width <= 0 || display.Current.Height <= 0) throw new Exception("Invalid display geometry");
+            var modes = DisplayEngine.Modes(display.Device);
+            if (modes.Count > 0) DisplayEngine.Test(display.Device, modes[0]);
+        }
+        Console.WriteLine("Passed display enumeration and driver compatibility query");
         if (ControllerMonitor.Normalize(0, 0, 0.15) != (0d, 0d) ||
             ControllerMonitor.Normalize(short.MinValue, 0, 0.15) != (-1d, 0d) ||
             ControllerMonitor.Normalize(short.MaxValue, 0, 0.15) != (1d, 0d))
