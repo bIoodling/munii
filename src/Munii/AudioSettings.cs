@@ -42,7 +42,8 @@ internal sealed class AudioSetting(AudioTarget target) : ICompareSetting
         if (device.State != DeviceState.Active)
             throw new InvalidOperationException("The original audio endpoint is unavailable.");
         if (target.Session is null) return endpoint(device.AudioEndpointVolume);
-        var sessions = device.AudioSessionManager.Sessions;
+        var sessions = device.AudioSessionManager.Sessions
+            ?? throw new InvalidOperationException("Application audio sessions are unavailable.");
         var matches = new List<AudioSessionControl>();
         try
         {
@@ -50,7 +51,7 @@ internal sealed class AudioSetting(AudioTarget target) : ICompareSetting
             {
                 var current = sessions[index];
                 if (current.GetSessionIdentifier == target.Session &&
-                    current.State.ToString() != "AudioSessionStateExpired") matches.Add(current);
+                    (int)current.State != 2) matches.Add(current);
                 else current.Dispose();
             }
             if (matches.Count != 1)
@@ -76,43 +77,65 @@ internal sealed class AudioSetting(AudioTarget target) : ICompareSetting
             _ => throw new InvalidOperationException("Unknown session control.")
         });
 
-    public void WriteExpected(string expected, string value)
-    {
-        if (Read() != expected)
-            throw new InvalidOperationException("The audio setting changed externally. Refresh before applying.");
-        Write(value);
-    }
+    public void WriteExpected(string expected, string value) => Update(expected, value);
+    public void Write(string value) => Update(null, value);
 
-    public void Write(string value)
+    private void Update(string? expected, string value)
     {
         Access(
-            endpoint =>
+            endpoint => target.Kind switch
             {
-                if (target.Kind == "mute") endpoint.Mute = ParseMute(value);
-                else if (target.Kind == "level")
+                "mute" => UpdateValue(() => Format(endpoint.Mute), v => endpoint.Mute = ParseMute(v), expected, value),
+                "level" => UpdateValue(() => Format(endpoint.MasterVolumeLevel), v =>
                 {
-                    float level = float.Parse(value, CultureInfo.InvariantCulture);
+                    float level = float.Parse(v, CultureInfo.InvariantCulture);
                     var range = endpoint.VolumeRange;
                     if (!float.IsFinite(level) || level < range.MinDecibels - 0.001f || level > range.MaxDecibels + 0.001f)
                         throw new ArgumentOutOfRangeException(nameof(value));
                     endpoint.MasterVolumeLevel = Math.Clamp(level, range.MinDecibels, range.MaxDecibels);
-                }
-                else throw new InvalidOperationException("Unknown endpoint control.");
-                return 0;
+                }, expected, value),
+                _ => throw new InvalidOperationException("Unknown endpoint control.")
             },
-            session =>
+            session => target.Kind switch
             {
-                if (target.Kind == "mute") session.Mute = ParseMute(value);
-                else if (target.Kind == "level")
+                "mute" => UpdateValue(() => Format(session.Mute), v => session.Mute = ParseMute(v), expected, value),
+                "level" => UpdateValue(() => Format(session.Volume * 100), v =>
                 {
-                    float level = float.Parse(value, CultureInfo.InvariantCulture);
+                    float level = float.Parse(v, CultureInfo.InvariantCulture);
                     if (!float.IsFinite(level) || level < 0 || level > 100)
                         throw new ArgumentOutOfRangeException(nameof(value));
                     session.Volume = level / 100;
-                }
-                else throw new InvalidOperationException("Unknown session control.");
-                return 0;
+                }, expected, value),
+                _ => throw new InvalidOperationException("Unknown session control.")
             });
+    }
+
+    private static int UpdateValue(Func<string> read, Action<string> write, string? expected, string desired)
+    {
+        string original = read();
+        if (expected is not null && original != expected)
+            throw new InvalidOperationException("The audio setting changed externally. Refresh before applying.");
+        if (original == desired) return 0;
+        try
+        {
+            write(desired);
+            if (read() != desired)
+                throw new InvalidOperationException("The audio driver did not accept the selected level.");
+        }
+        catch
+        {
+            // A driver can quantize an otherwise valid level. Revert immediately
+            // while the same endpoint/session is open, instead of leaving an
+            // unrecognised intermediate value in the durable recovery journal.
+            if (read() != original)
+            {
+                write(original);
+                if (read() != original)
+                    throw new InvalidOperationException("Audio restoration failed; recovery data retained.");
+            }
+            throw;
+        }
+        return 0;
     }
 
     public SettingEntry Entry => new(this, target.Name + (target.Kind == "mute" ? " mute" :
@@ -149,7 +172,7 @@ internal sealed class AudioSetting(AudioTarget target) : ICompareSetting
             try
             {
                 var saved = JsonSerializer.Deserialize<AudioTarget>(File.ReadAllText(Path.Combine(path, "target.json")));
-                if (saved is not null && !string.IsNullOrWhiteSpace(saved.Endpoint) && saved.Kind is "level" or "mute" &&
+                if (saved is not null && !string.IsNullOrWhiteSpace(saved.Endpoint) && (saved.Kind is "level" or "mute") &&
                     Path.GetFileName(path) == saved.Key)
                     entries.Add(new AudioSetting(saved).Entry);
             }
@@ -209,13 +232,14 @@ internal sealed class AudioSetting(AudioTarget target) : ICompareSetting
             {
                 try
                 {
-                    var sessions = device.AudioSessionManager.Sessions;
+                    var sessions = device.AudioSessionManager.Sessions
+                        ?? throw new InvalidOperationException("Application audio sessions are unavailable.");
                     for (int index = 0; index < sessions.Count; index++)
                     {
                         using var session = sessions[index];
                         try
                         {
-                            if (session.State.ToString() == "AudioSessionStateExpired" || session.GetProcessID == 0 && !session.IsSystemSoundsSession)
+                            if ((int)session.State == 2 || session.GetProcessID == 0 && !session.IsSystemSoundsSession)
                                 continue;
                             string label = session.IsSystemSoundsSession ? "System sounds" : ProcessName(session.GetProcessID);
                             string id = session.GetSessionIdentifier;
