@@ -14,7 +14,7 @@ internal static class PolicyTests
     [DllImport("kernel32.dll")]
     private static extern IntPtr LocalFree(IntPtr memory);
 
-    public static void Run()
+    public static void Run(bool extended = false)
     {
         var active = Guid.Parse(new PowerPlan().Read());
         uint result = PowerDuplicateScheme(IntPtr.Zero, ref active, out var pointer);
@@ -28,6 +28,7 @@ internal static class PolicyTests
         {
             foreach (var definition in PowerPolicy.Definitions)
             {
+                if (!extended && definition.Id.StartsWith("power-", StringComparison.Ordinal)) continue;
                 foreach (bool battery in new[] { false, true })
                 {
                     var policy = new PowerPolicy(plan, definition, battery);
