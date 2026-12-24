@@ -70,7 +70,9 @@ internal sealed class NativeDesktopWindow : ModuleWindow
             Detail(category, state.Error ?? "Native preference unavailable.");
             return;
         }
-        if (state.Record is not null)
+        string current = state.Current;
+        var record = state.Record;
+        if (record is not null)
             Detail(category, "Original saved · restore in Recovery, or update this preference individually.");
 
         Func<string> desired;
@@ -78,11 +80,11 @@ internal sealed class NativeDesktopWindow : ModuleWindow
         {
             var options = new[] { new DesktopOption(0, "Off"), new DesktopOption(1, "Level 1"), new DesktopOption(2, "Level 2") };
             var selected = new ComboBox { ItemsSource = options,
-                SelectedItem = options.Single(option => option.Value == MouseAccelerationSetting.Acceleration(state.Current)),
+                SelectedItem = options.Single(option => option.Value == MouseAccelerationSetting.Acceleration(current)),
                 Margin = new Thickness(0, 3, 0, 3) };
             category.Children.Add(selected);
-            Detail(category, MouseAccelerationSetting.Describe(state.Current));
-            desired = () => MouseAccelerationSetting.WithAcceleration(state.Current,
+            Detail(category, MouseAccelerationSetting.Describe(current));
+            desired = () => MouseAccelerationSetting.WithAcceleration(current,
                 ((DesktopOption)selected.SelectedItem).Value);
         }
         else if (state.Entry.Setting is NativeDesktopSetting native)
@@ -90,7 +92,7 @@ internal sealed class NativeDesktopWindow : ModuleWindow
             if (native.Parameter.Options is DesktopOption[] options)
             {
                 var selected = new ComboBox { ItemsSource = options,
-                    SelectedItem = options.Single(option => option.Value.ToString(CultureInfo.InvariantCulture) == state.Current),
+                    SelectedItem = options.Single(option => option.Value.ToString(CultureInfo.InvariantCulture) == current),
                     Margin = new Thickness(0, 3, 0, 3) };
                 category.Children.Add(selected);
                 desired = () => ((DesktopOption)selected.SelectedItem).Value.ToString(CultureInfo.InvariantCulture);
@@ -98,7 +100,7 @@ internal sealed class NativeDesktopWindow : ModuleWindow
             else
             {
                 Detail(category, $"Range: {native.Minimum}–{native.Parameter.Maximum} {native.Parameter.Unit}".TrimEnd());
-                var number = new TextBox { Text = state.Current, Width = 150, HorizontalAlignment = HorizontalAlignment.Left,
+                var number = new TextBox { Text = current, Width = 150, HorizontalAlignment = HorizontalAlignment.Left,
                     Margin = new Thickness(0, 3, 0, 3) };
                 category.Children.Add(number);
                 desired = () =>
@@ -114,17 +116,17 @@ internal sealed class NativeDesktopWindow : ModuleWindow
         choices.Add(choice);
         Action(category, "Apply this preference", async () =>
         {
-            Change(state.Entry, state.Current, choice.Desired());
+            Change(state.Entry, current, choice.Desired());
             await Load();
         });
-        if (state.Record is not null)
+        if (record is not null)
         {
             Action(category, "Restore original", async () =>
             {
                 if (MessageBox.Show(this, "Restore the saved original value for this Windows preference?",
                     "Restore preference", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
                 var journal = state.Entry.Journal(SettingCatalog.Root);
-                journal.Restore(state.Entry.Setting, state.Record);
+                journal.Restore(state.Entry.Setting, record);
                 await Load();
             });
         }
