@@ -174,7 +174,7 @@ internal sealed class MouseDiagnosticsWindow : ModuleWindow
         measurement.Children.Add(chart);
 
         var calibration = Card("Approximate CPI/DPI measurement");
-        Detail(calibration, "Capture a straight horizontal movement over a measured physical distance with no reversing. The estimate uses net raw X counts and the distance you enter. Set your hardware DPI in its supported vendor software.");
+        Detail(calibration, "Capture a straight horizontal movement over a measured physical distance with no reversing. Let the timer finish while the mouse is still. The estimate uses net raw X counts and the distance you enter. Set your hardware DPI in its supported vendor software.");
         Detail(calibration, "Measured horizontal distance (cm)");
         calibration.Children.Add(distance);
         Action(calibration, "Estimate counts per inch", () =>
@@ -184,9 +184,9 @@ internal sealed class MouseDiagnosticsWindow : ModuleWindow
                 throw new InvalidOperationException("Capture a relative-motion mouse first.");
             double cm = Positive(distance.Text, "Physical distance");
             if (Math.Abs((double)sample.X) < 1) throw new InvalidOperationException("No net horizontal counts.");
-            double result = Math.Abs((double)sample.X) * 2.54 / cm;
+            double estimatedDpi = Math.Abs((double)sample.X) * 2.54 / cm;
             double vertical = Math.Abs((double)sample.Y) / Math.Abs((double)sample.X);
-            dpiEstimate.Text = $"Estimated {result:N0} counts/inch";
+            dpiEstimate.Text = $"Estimated {estimatedDpi:N0} counts/inch";
             if (vertical > 0.1) dpiEstimate.Text += " · Significant vertical movement; repeat along a straight line.";
             return System.Threading.Tasks.Task.CompletedTask;
         });
