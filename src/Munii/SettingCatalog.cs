@@ -52,6 +52,8 @@ internal static class SettingCatalog
         .Concat(MemoryFeatureSetting.Saved())
         .Concat(ScheduledTaskSetting.Saved())
         .Concat(PageFileSetting.Saved())
+        .Concat(NativeDesktopSetting.Entries())
+        .Append(new MouseAccelerationSetting().Entry)
         .ToArray();
 
     private static IEnumerable<SettingEntry> SavedDns()
