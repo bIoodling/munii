@@ -49,6 +49,9 @@ internal sealed class DisplayWindow : Window
         var brightness = new Button { Content = "Brightness", Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(8, 0, 0, 0) };
         brightness.Click += (_, _) => { if (!busy) new BrightnessWindow(this).ShowDialog(); };
         actions.Children.Add(brightness);
+        var external = new Button { Content = "External monitor", Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(8, 0, 0, 0) };
+        external.Click += (_, _) => { if (!busy) new ExternalMonitorWindow(Owner ?? this).ShowDialog(); };
+        actions.Children.Add(external);
         panel.Children.Add(actions);
         status.Margin = new Thickness(0, 12, 0, 0);
         panel.Children.Add(status);
