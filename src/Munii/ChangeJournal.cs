@@ -54,6 +54,17 @@ internal sealed class ChangeJournal(string directory)
         File.Move(temporary, Pathname, replace);
     }
 
+    public void Import(ISetting setting, ChangeRecord record)
+    {
+        using var guard = Lock();
+        if (Read() is not null) throw new InvalidOperationException("A recovery record already exists for this setting.");
+        if (record.Id != setting.Id || record.Previous is not null || record.Original == record.Desired)
+            throw new InvalidDataException("Invalid or interrupted recovery record.");
+        if (setting.Read() != record.Desired)
+            throw new InvalidOperationException("The live setting no longer matches the archived applied value.");
+        Save(record);
+    }
+
     public void Apply(ISetting setting, string expected, string desired)
     {
         using var guard = Lock();
