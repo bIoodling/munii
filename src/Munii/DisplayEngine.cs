@@ -8,7 +8,13 @@ namespace Munii;
 
 internal sealed record DisplayMode(int Width, int Height, int Hertz, int Bits, int Orientation)
 {
-    public override string ToString() => $"{Width} × {Height} · {Hertz} Hz";
+    public override string ToString() => $"{Width} × {Height} · {Hertz} Hz" + (Orientation switch
+    {
+        1 => " · Portrait",
+        2 => " · Inverted landscape",
+        3 => " · Inverted portrait",
+        _ => ""
+    });
 }
 
 internal sealed record DisplayMonitor(string Device, string Name, string Adapter, bool Primary, int X, int Y, DisplayMode Current, string? Identity = null)
@@ -94,8 +100,22 @@ internal static class DisplayEngine
 
     public static IReadOnlyList<DisplayMode> Modes(string device)
     {
-        var modes = new HashSet<DisplayMode>();
         var current = Current(device);
+        var modes = StandardModes(device, current).OrderByDescending(m => m.Width)
+            .ThenByDescending(m => m.Height).ThenByDescending(m => m.Hertz).ToList();
+        for (int orientation = 0; orientation <= 3; orientation++)
+        {
+            var mode = Rotate(Convert(current), orientation);
+            if (mode.Orientation == current.Orientation) continue;
+            try { Test(device, mode); modes.Add(mode); }
+            catch (InvalidOperationException) { }
+        }
+        return modes;
+    }
+
+    private static HashSet<DisplayMode> StandardModes(string device, DevMode current)
+    {
+        var modes = new HashSet<DisplayMode> { Convert(current) };
         for (int index = 0; ; index++)
         {
             var mode = NewMode();
@@ -104,7 +124,12 @@ internal static class DisplayEngine
                 mode.Orientation == current.Orientation)
                 modes.Add(Convert(mode));
         }
-        return modes.OrderByDescending(m => m.Width).ThenByDescending(m => m.Height).ThenByDescending(m => m.Hertz).ToArray();
+        return modes;
+    }
+
+    private static DisplayMode Rotate(DisplayMode current, int orientation) =>
+        (current.Orientation & 1) == (orientation & 1) ? current with { Orientation = orientation } :
+            current with { Orientation = orientation, Width = current.Height, Height = current.Width };
     }
 
     public static void Test(string device, DisplayMode desired)
@@ -134,13 +159,16 @@ internal static class DisplayEngine
     private static DevMode Prepare(string device, DisplayMode desired)
     {
         var current = Current(device);
-        if (current.Orientation != desired.Orientation || current.BitsPerPel != desired.Bits ||
-            !Modes(device).Contains(desired))
+        if (desired.Orientation < 0 || desired.Orientation > 3 || current.BitsPerPel != desired.Bits)
+            throw new InvalidOperationException("The requested mode is unavailable for this display");
+        bool rotation = current.Orientation != desired.Orientation;
+        if (rotation ? Rotate(Convert(current), desired.Orientation) != desired : !StandardModes(device, current).Contains(desired))
             throw new InvalidOperationException("The requested mode is unavailable for this display");
         current.Width = checked((uint)desired.Width);
         current.Height = checked((uint)desired.Height);
         current.Frequency = checked((uint)desired.Hertz);
-        current.Fields = 0x80000 | 0x100000 | 0x400000;
+        current.Orientation = checked((uint)desired.Orientation);
+        current.Fields = 0x80000 | 0x100000 | 0x400000 | (rotation ? 0x80u : 0u);
         return current;
     }
 
