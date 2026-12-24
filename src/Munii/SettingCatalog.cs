@@ -43,6 +43,7 @@ internal static class SettingCatalog
         .Concat(StartupSetting.Saved())
         .Concat(GameConfigSetting.RecoveryEntries())
         .Concat(AudioSetting.Saved())
+        .Concat(NvidiaSetting.Saved())
         .ToArray();
 
     private static IEnumerable<SettingEntry> SavedDns()
