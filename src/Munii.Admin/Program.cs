@@ -13,13 +13,15 @@ internal static class Program
         // Fixed operations only. No caller-controlled command lines or scripts.
         bool restorePoint = args.Length == 1 && args[0] == "--restore-point";
         Guid adapter = Guid.Empty;
-        if (!restorePoint && (args.Length != 4 || args[0] != "--ipv4-dns" || !Guid.TryParseExact(args[1], "D", out adapter)))
+        bool adapterProperty = args.Length == 5 && args[0] == "--adapter-property" && Guid.TryParseExact(args[1], "D", out adapter);
+        if (!restorePoint && !adapterProperty && (args.Length != 4 || args[0] != "--ipv4-dns" || !Guid.TryParseExact(args[1], "D", out adapter)))
             return 87;
         using var identity = WindowsIdentity.GetCurrent();
         if (!new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)) return 5;
         try
         {
             if (restorePoint) return RestorePoint();
+            if (adapterProperty) { AdapterProperties.Change(adapter, args[2], args[3], args[4]); return 0; }
             if (DnsConfiguration.Normalize(args[2]) != args[2] || DnsConfiguration.Normalize(args[3]) != args[3])
                 return 87;
             DnsConfiguration.Change(adapter, args[2], args[3]);
