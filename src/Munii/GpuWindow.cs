@@ -25,10 +25,18 @@ internal sealed class GpuWindow : ModuleWindow
         var adapters = await Task.Run(GraphicsInventory.Read);
         foreach (var adapter in adapters)
             Detail(Card(adapter.Name), adapter.Describe());
-        var sample = await Task.Run(SystemBenchmark.Capture);
-        Detail(Card("Graphics usage"),
-            $"Busiest reported engine: {(sample.GpuBusiestEnginePercent is double load ? load.ToString("0") + "%" : "Unavailable")}\n" +
-            $"Dedicated video memory in use: {(sample.DedicatedGpuBytes is double memory ? (memory / 1073741824d).ToString("N2") + " GB" : "Unavailable")}");
+        var usage = Card("Graphics usage");
+        try
+        {
+            var sample = await Task.Run(SystemBenchmark.Capture);
+            Detail(usage,
+                $"Busiest reported engine: {(sample.GpuBusiestEnginePercent is double load ? load.ToString("0") + "%" : "Unavailable")}\n" +
+                $"Dedicated video memory in use: {(sample.DedicatedGpuBytes is double memory ? (memory / 1073741824d).ToString("N2") + " GB" : "Unavailable")}");
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            Detail(usage, "Graphics performance counters unavailable.");
+        }
         if (adapters.Any(adapter => adapter.VendorId == 0x1002 && !adapter.Software))
             VendorProgram(controls, "AMD Software", "AMD", "CNext", "CNext", "RadeonSoftware.exe");
         if (adapters.Any(adapter => adapter.VendorId == 0x10de && !adapter.Software))
