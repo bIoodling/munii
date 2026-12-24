@@ -125,3 +125,7 @@ This branch expands the application horizontally across the master specification
 ### Unfinished after this implementation batch
 
 The full 685 genuinely distinct, verified tweak target and uniform metadata/benchmark evidence remain outstanding. Finish device-specific driver support across GPU vendors, advanced display color/HDR/VRR and custom resolutions, monitor arrangement/cursor geometry, complete controller mapping and real models, additional per-game adapters, persistent process rules, IPv6 DNS/encryption/routing, dynamic hardware presets and locks, diagnostic reports, restore-archive import and full history, installer signing/ARM64 and all physical/compatibility/benchmark/resource/accessibility validation. All unsupported mechanisms must remain capability-gated; do not infer improvements from changing a registry or provider value alone.
+
+## Preview integration
+
+Added global preset intents with scoped replacement, process profile capture and manual application, CPU and thermal recommendations, configurable manual page file sizes, raw mouse diagnostics, native desktop preferences and restricted recovery archive import. The import accepts matching live values for input, supported installed policies and power settings only. Automated process reapplication and multi-display layout editing are unfinished. The first combined build found a nullable intent in the sidebar route, corrected to Balanced. Physical hardware coverage and the complete catalog remain outstanding.

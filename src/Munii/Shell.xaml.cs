@@ -162,6 +162,7 @@ public partial class Shell : Window
     private void ShowCustomPresets(object sender, RoutedEventArgs args) => new CustomPresetWindow(this).ShowDialog();
     private void ShowCpu(object sender, RoutedEventArgs args) => new CpuWindow(this).ShowDialog();
     private void ShowNativeDesktop(object sender, RoutedEventArgs args) => new NativeDesktopWindow(this).ShowDialog();
+    private void ShowProcessProfiles(object sender, RoutedEventArgs args) => new ProcessProfileWindow(this).ShowDialog();
     private void ShowMemory(object sender, RoutedEventArgs args) => new MemoryWindow(this).ShowDialog();
     private void ShowStorage(object sender, RoutedEventArgs args) => new StorageWindow(this).ShowDialog();
     private void ShowStartup(object sender, RoutedEventArgs args) => new StartupWindow(this).ShowDialog();
@@ -179,7 +180,7 @@ public partial class Shell : Window
     private void ShowController(object sender, RoutedEventArgs args) => new ControllerWindow(this).ShowDialog();
     private void ShowInputs(object sender, RoutedEventArgs args) => new InputWindow(this).ShowDialog();
     private void ShowPolicies(object sender, RoutedEventArgs args) => new PolicyWindow(this).ShowDialog();
-    private void ShowPresets(object sender, RoutedEventArgs args) => new RecommendedPresetWindow(this, (sender as FrameworkElement)?.Tag as string).ShowDialog();
+    private void ShowPresets(object sender, RoutedEventArgs args) => new RecommendedPresetWindow(this, (sender as FrameworkElement)?.Tag as string ?? "Balanced").ShowDialog();
     private void ShowPowerPresets(object sender, RoutedEventArgs args) => new PresetWindow(this).ShowDialog();
     private void ShowPower(object sender, RoutedEventArgs args) => new PowerWindow(this).ShowDialog();
     private void ShowAbout(object sender, RoutedEventArgs args) => Navigate(true);

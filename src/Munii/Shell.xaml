@@ -191,6 +191,7 @@
    <Button x:Name="Desktop" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
    <Button x:Name="Network" Style="{StaticResource Icon}" ToolTip="Network" Content="&#xE839;" Click="ShowNetwork"/>
    <Button x:Name="Benchmark" Style="{StaticResource Icon}" ToolTip="Benchmark" Content="&#xE9D2;" Click="ShowBenchmark"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Process profiles" Content="&#xE8B7;" Click="ShowProcessProfiles"/>
    <Button x:Name="Processes" Style="{StaticResource Icon}" ToolTip="Processes" Content="&#xE9D9;" Click="ShowProcesses"/>
    <Button Style="{StaticResource Icon}" ToolTip="Graphics" Content="&#xE7F8;" Click="ShowGpu"/>
    <Button Style="{StaticResource Icon}" ToolTip="Memory" Content="&#xE950;" Click="ShowMemory"/>
