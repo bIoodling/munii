@@ -49,6 +49,9 @@ internal sealed class ControllerWindow : Window
     private readonly TabItem sticksTab = new() { Header = "Sticks" };
     private readonly TabItem triggerTab = new() { Header = "Triggers" };
     private readonly TabItem mappingTab = new() { Header = "Mapping" };
+    private readonly TabItem desktopTab = new() { Header = "Desktop" };
+    private readonly DesktopControllerSession desktop = new();
+    private TextBlock? desktopStatus;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private readonly Stopwatch time = Stopwatch.StartNew();
     private readonly Stopwatch rateWindow = Stopwatch.StartNew();
@@ -129,6 +132,7 @@ internal sealed class ControllerWindow : Window
         tabs.Items.Add(sticksTab);
         tabs.Items.Add(triggerTab);
         tabs.Items.Add(mappingTab);
+        tabs.Items.Add(desktopTab);
         var diagnosticsTab = new TabItem { Header = "Diagnostics" };
         diagnosticsTab.Content = BuildDiagnostics();
         tabs.Items.Add(diagnosticsTab);
@@ -145,7 +149,7 @@ internal sealed class ControllerWindow : Window
         catch (Exception e) { note.Text = "Saved default could not be loaded: " + e.Message; }
         BuildEditors();
         if (string.IsNullOrWhiteSpace(note.Text))
-            note.Text = "Profile mappings and curves transform the live preview. Onboard profile writing and application-wide remapping require a supported device interface or optional runtime.";
+            note.Text = "Profile mappings and curves transform the live preview. The optional Desktop component outputs configured keyboard keys only in supported desktop apps. Onboard profile writing and gamepad-to-gamepad output need a supported device interface.";
         model.PartSelected += SelectPart;
         slot.SelectionChanged += (_, _) => ResetConnection();
         timer.Tick += (_, _) => Update();
@@ -154,6 +158,7 @@ internal sealed class ControllerWindow : Window
         {
             timer.Stop();
             StopVibration();
+            desktop.Dispose();
         };
     }
 
@@ -214,6 +219,7 @@ internal sealed class ControllerWindow : Window
         triggerTab.Content = Scroll(triggerGrid);
         if (mappingTab.Content is null) mappingTab.Content = BuildMapping();
         PopulateMappingTarget();
+        desktopTab.Content = BuildDesktop();
     }
 
     private ControllerCurveView StickEditor(StackPanel contents, string title, StickProfile stick)
@@ -296,6 +302,71 @@ internal sealed class ControllerWindow : Window
         changingMapping = false;
     }
 
+    private ScrollViewer BuildDesktop()
+    {
+        var contents = EditorPanel();
+        contents.Children.Add(Label("Optional desktop keyboard output", 19, true));
+        contents.Children.Add(Label("Choose a supported foreground application and define one-to-one key bindings. Start launches a separate visible component with the current profile snapshot. Stop or close this studio to end it."));
+        var app = new ComboBox { ItemsSource = Enum.GetValues<DesktopApp>(), SelectedItem = profile.DesktopTarget };
+        app.SelectionChanged += (_, _) => { if (app.SelectedItem is DesktopApp target) profile.DesktopTarget = target; };
+        contents.Children.Add(Label("Supported target application"));
+        contents.Children.Add(app);
+        desktopStatus = Label(desktop.Status());
+        var actions = new WrapPanel();
+        actions.Children.Add(Action("Start desktop output", () =>
+        {
+            if (slot.SelectedIndex < 0 || info is null) throw new InvalidOperationException("Connect a controller and select its slot.");
+            profile.Name = name.Text;
+            if (MessageBox.Show(this,
+                $"Enable one-to-one keyboard output in {profile.DesktopTarget}?\n\nInput is sent only when that supported Windows desktop application has focus. Physical controller input remains visible to Windows. Stop or close Controller studio to end the component.",
+                "Start optional component", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            desktop.Start((uint)slot.SelectedIndex, profile);
+            if (desktopStatus is not null) desktopStatus.Text = desktop.Status();
+        }));
+        actions.Children.Add(Action("Stop desktop output", () =>
+        {
+            desktop.Stop();
+            if (desktopStatus is not null) desktopStatus.Text = desktop.Status();
+        }));
+        contents.Children.Add(actions);
+        contents.Children.Add(desktopStatus);
+        contents.Children.Add(Label("Edits made while running take effect after restarting the component. No startup service is installed."));
+        contents.Children.Add(Label("Logical button to keyboard", 17, true));
+        var keys = Enum.GetValues<DesktopKey>();
+        foreach (var button in Enum.GetValues<ControllerMonitor.Buttons>())
+        {
+            contents.Children.Add(Label(button.ToString()));
+            var selected = profile.DesktopBindings.TryGetValue(button, out var binding) ? binding : DesktopKey.Disabled;
+            var combo = new ComboBox { ItemsSource = keys, SelectedItem = selected };
+            combo.SelectionChanged += (_, _) =>
+            {
+                if (combo.SelectedItem is not DesktopKey key) return;
+                if (key == DesktopKey.Disabled) profile.DesktopBindings.Remove(button);
+                else profile.DesktopBindings[button] = key;
+            };
+            contents.Children.Add(combo);
+        }
+        contents.Children.Add(Label("Stick directions", 17, true));
+        var left = new ComboBox { ItemsSource = Enum.GetValues<DesktopStickMode>(), SelectedItem = profile.DesktopLeftStick };
+        left.SelectionChanged += (_, _) => { if (left.SelectedItem is DesktopStickMode mode) profile.DesktopLeftStick = mode; };
+        contents.Children.Add(Label("Left stick mode"));
+        contents.Children.Add(left);
+        var right = new ComboBox { ItemsSource = Enum.GetValues<DesktopStickMode>(), SelectedItem = profile.DesktopRightStick };
+        right.SelectionChanged += (_, _) => { if (right.SelectedItem is DesktopStickMode mode) profile.DesktopRightStick = mode; };
+        contents.Children.Add(Label("Right stick mode"));
+        contents.Children.Add(right);
+        Parameter(contents, "Stick activation threshold", .15, 1, profile.DesktopStickThreshold, v => profile.DesktopStickThreshold = v);
+        var lt = new ComboBox { ItemsSource = keys, SelectedItem = profile.DesktopLeftTrigger };
+        lt.SelectionChanged += (_, _) => { if (lt.SelectedItem is DesktopKey key) profile.DesktopLeftTrigger = key; };
+        contents.Children.Add(Label("Left trigger key"));
+        contents.Children.Add(lt);
+        var rt = new ComboBox { ItemsSource = keys, SelectedItem = profile.DesktopRightTrigger };
+        rt.SelectionChanged += (_, _) => { if (rt.SelectedItem is DesktopKey key) profile.DesktopRightTrigger = key; };
+        contents.Children.Add(Label("Right trigger key"));
+        contents.Children.Add(rt);
+        return Scroll(contents);
+    }
+
     private ScrollViewer BuildDiagnostics()
     {
         var contents = EditorPanel();
@@ -359,6 +430,7 @@ internal sealed class ControllerWindow : Window
     private void ReplaceProfile(ControllerProfile next)
     {
         next.Validate();
+        desktop.Stop();
         profile = next;
         BuildEditors();
         note.Text = $"Loaded {profile.Name} for live preview.";
@@ -383,6 +455,7 @@ internal sealed class ControllerWindow : Window
     private void ResetConnection()
     {
         StopVibration();
+        desktop.Stop();
         info = null;
         previousPacket = null;
         packetChanges = snapshots = 0;
@@ -474,12 +547,13 @@ internal sealed class ControllerWindow : Window
             {
                 info = ControllerMonitor.Info(index);
                 lastInfo = time.ElapsedMilliseconds;
+                if (desktopStatus is not null) desktopStatus.Text = desktop.Status();
             }
             if (state is null)
             {
                 status.Text = "Connect an XInput-compatible controller";
                 values.Text = buttons.Text = packetRate.Text = "";
-                ResetConnection();
+                if (previousPacket is not null || info is not null) ResetConnection();
                 leftCurve?.Live(0); rightCurve?.Live(0);
                 return;
             }
@@ -491,7 +565,7 @@ internal sealed class ControllerWindow : Window
             rightCurve?.Live(Magnitude(raw.RightX, raw.RightY));
             double lt = profile.LeftTrigger.Transform(raw.LeftTrigger), rt = profile.RightTrigger.Transform(raw.RightTrigger);
             values.Text = $"LX {left.X,6:0.00} LY {left.Y,6:0.00}\nRX {right.X,6:0.00} RY {right.Y,6:0.00}\n" +
-                $"LT {lt,6:0.00} {(lt >= profile.LeftTrigger.Activation ? "active" : "idle")}  RT {rt,6:0.00} {(rt >= profile.RightTrigger.Activation ? "active" : "idle")}";
+                $"LT {lt,6:0.00} {(lt >= Math.Max(.01, profile.LeftTrigger.Activation) ? "active" : "idle")}  RT {rt,6:0.00} {(rt >= Math.Max(.01, profile.RightTrigger.Activation) ? "active" : "idle")}";
             var mapped = profile.Remap(raw.Pressed);
             buttons.Text = $"Physical: {(raw.Pressed == 0 ? "None" : raw.Pressed.ToString())}\nMapped: {(mapped == 0 ? "None" : mapped.ToString())}";
             snapshots++;
