@@ -64,6 +64,7 @@ internal sealed class ControllerWindow : Window
     private ControllerMonitor.DeviceInfo? info;
     private Diagnostic? measurement;
     private uint? vibrationSlot;
+    private long vibrationGeneration;
     private bool changingMapping;
 
     public ControllerWindow(Window owner)
@@ -144,8 +145,7 @@ internal sealed class ControllerWindow : Window
         root.Children.Add(columns);
         Content = root;
 
-        RefreshSaved();
-        try { if (stored.Items.Contains("Default")) profile = ControllerProfiles.Load("Default"); }
+        try { RefreshSaved(); if (stored.Items.Contains("Default")) profile = ControllerProfiles.Load("Default"); }
         catch (Exception e) { note.Text = "Saved default could not be loaded: " + e.Message; }
         BuildEditors();
         if (string.IsNullOrWhiteSpace(note.Text))
@@ -477,6 +477,7 @@ internal sealed class ControllerWindow : Window
             return;
         }
         uint index = (uint)slot.SelectedIndex;
+        long generation = ++vibrationGeneration;
         try
         {
             vibrationSlot = index;
@@ -486,7 +487,7 @@ internal sealed class ControllerWindow : Window
         catch (Exception e) { note.Text = e.Message; }
         finally
         {
-            if (vibrationSlot == index) StopVibration();
+            if (vibrationGeneration == generation && vibrationSlot == index) StopVibration();
         }
     }
 
@@ -494,6 +495,7 @@ internal sealed class ControllerWindow : Window
     {
         if (vibrationSlot is not uint index) return;
         vibrationSlot = null;
+        vibrationGeneration++;
         try { ControllerMonitor.Vibrate(index, 0, 0); }
         catch (Exception e) { note.Text = "Vibration stop: " + e.Message; }
     }
