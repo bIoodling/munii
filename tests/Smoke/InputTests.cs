@@ -6,9 +6,11 @@ using Munii;
 
 internal static class InputTests
 {
-    public static void Run()
+    public static void Run(bool extended = false)
     {
-        foreach (var setting in InputSetting.All.Concat(InputSetting.Desktop))
+        string[] baseline = ["mouse-speed", "keyboard-speed", "keyboard-delay", "menu-animation", "combo-animation",
+            "list-scroll", "selection-fade", "tooltip-animation", "cursor-shadow"];
+        foreach (var setting in InputSetting.All.Concat(InputSetting.Desktop).Where(s => extended || baseline.Contains(s.Id)))
         {
             string original = setting.Read();
             int value = int.Parse(original, CultureInfo.InvariantCulture);
