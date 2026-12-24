@@ -51,7 +51,13 @@ internal sealed class ControllerWindow : Window
     private readonly TabItem triggerTab = new() { Header = "Triggers" };
     private readonly TabItem mappingTab = new() { Header = "Mapping" };
     private readonly TabItem desktopTab = new() { Header = "Desktop" };
+    private readonly TabItem hidTab = new() { Header = "HID" };
     private readonly ComboBox hidDevices = new();
+    private readonly ContentControl hidModelHost = new();
+    private readonly TextBlock hidLayoutLabel = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly TextBlock hidSelectedPart = new() { TextWrapping = TextWrapping.Wrap };
+    private ControllerModelView? hidModel;
+    private IntPtr hidModelHandle;
     private readonly TextBlock hidTelemetry = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Stopwatch hidRateClock = Stopwatch.StartNew();
     private RawControllerReader? rawReader;
@@ -144,7 +150,9 @@ internal sealed class ControllerWindow : Window
         var diagnosticsTab = new TabItem { Header = "Diagnostics" };
         diagnosticsTab.Content = BuildDiagnostics();
         tabs.Items.Add(diagnosticsTab);
-        tabs.Items.Add(new TabItem { Header = "HID", Content = BuildHidPanel() });
+        hidTab.Content = BuildHidPanel();
+        tabs.Items.Add(hidTab);
+        tabs.SelectionChanged += (_, e) => { if (ReferenceEquals(e.Source, tabs) && tabs.SelectedItem == hidTab) LoadHidModel(); };
         var profileTab = new TabItem { Header = "Profiles" };
         profileTab.Content = BuildProfiles();
         tabs.Items.Add(profileTab);
@@ -394,6 +402,16 @@ internal sealed class ControllerWindow : Window
         contents.Children.Add(Label("Move controls while Controller studio has focus. HID usage values are raw descriptor-defined counts. Button usage numbers do not imply the XInput button layout."));
         hidTelemetry.Foreground = ink;
         contents.Children.Add(hidTelemetry);
+        contents.Children.Add(Label("Detected controller layout", 17, true));
+        hidLayoutLabel.Foreground = ink;
+        hidSelectedPart.Foreground = ink;
+        contents.Children.Add(hidLayoutLabel);
+        contents.Children.Add(hidModelHost);
+        var views = new WrapPanel();
+        views.Children.Add(Action("Front view", () => hidModel?.Front()));
+        views.Children.Add(Action("Rear view", () => hidModel?.Rear()));
+        contents.Children.Add(views);
+        contents.Children.Add(hidSelectedPart);
         hidDevices.SelectionChanged += (_, _) =>
         {
             rawReader?.Select(hidDevices.SelectedItem as RawControllerDevice);
@@ -401,8 +419,39 @@ internal sealed class ControllerWindow : Window
             hidRate = 0;
             hidRateClock.Restart();
             hidTelemetry.Text = "Waiting for input reports.";
+            if (tabs.SelectedItem == hidTab) LoadHidModel();
         };
         return Scroll(contents);
+    }
+
+    private void LoadHidModel()
+    {
+        var device = hidDevices.SelectedItem as RawControllerDevice;
+        if (device is null)
+        {
+            hidModelHost.Content = hidModel = null;
+            hidModelHandle = IntPtr.Zero;
+            hidLayoutLabel.Text = "Select an exposed HID controller.";
+            hidSelectedPart.Text = "";
+            return;
+        }
+        if (hidModel is not null && hidModelHandle == device.Handle) return;
+        var style = device.Model switch
+        {
+            "Xbox Elite" => ControllerModelStyle.Elite,
+            "Xbox Elite Series 2" => ControllerModelStyle.Elite2,
+            "DualShock 4" => ControllerModelStyle.DualShock4,
+            "DualSense" => ControllerModelStyle.DualSense,
+            "DualSense Edge" => ControllerModelStyle.DualSenseEdge,
+            "Nintendo Switch Pro" => ControllerModelStyle.SwitchPro,
+            _ => ControllerModelStyle.Generic
+        };
+        hidLayoutLabel.Text = $"{device.Model}: procedural layout illustration based on the reported USB identifiers. Raw usage telemetry above is independent of this illustration; native per-control mapping is model-dependent.";
+        hidSelectedPart.Text = "Drag to orbit · scroll to zoom · click a visible control";
+        hidModelHandle = device.Handle;
+        hidModel = new ControllerModelView(style);
+        hidModel.PartSelected += part => hidSelectedPart.Text = "Illustrated control: " + part;
+        hidModelHost.Content = hidModel;
     }
 
     private void OpenRawControllerReader()
