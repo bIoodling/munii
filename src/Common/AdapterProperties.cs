@@ -1,9 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.Json;
 
 namespace Munii;
@@ -39,25 +36,6 @@ internal static class AdapterProperties
         "$name = [System.Management.Automation.WildcardPattern]::Escape($a[0].Name); " +
         "$props = @(Get-NetAdapterAdvancedProperty -Name $name -AllProperties -IncludeHidden); ";
 
-    private static string Run(string script)
-    {
-        var path = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
-        var start = new ProcessStartInfo(path) { UseShellExecute = false, CreateNoWindow = true,
-            RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
-        foreach (var arg in new[] { "-NoProfile", "-NonInteractive", "-EncodedCommand",
-            Convert.ToBase64String(Encoding.Unicode.GetBytes("[Console]::OutputEncoding = [Text.Encoding]::UTF8; " + script)) })
-            start.ArgumentList.Add(arg);
-        using var process = Process.Start(start) ?? throw new IOException("Could not access Windows network adapter provider.");
-        var output = process.StandardOutput.ReadToEndAsync();
-        var errors = process.StandardError.ReadToEndAsync();
-        if (!process.WaitForExit(20000))
-        {
-            process.Kill(true);
-            throw new IOException("Network adapter provider timed out.");
-        }
-        if (process.ExitCode != 0) throw new IOException("Network adapter provider failed: " + errors.GetAwaiter().GetResult().Trim());
-        return output.GetAwaiter().GetResult();
-    }
 
     public static IReadOnlyList<AdapterPropertyInfo> Read(Guid adapter)
     {
@@ -65,7 +43,7 @@ internal static class AdapterProperties
             "$out = @($props | ForEach-Object { [pscustomobject]@{ Key = [string]$_.RegistryKeyword; Name = [string]$_.DisplayName; " +
             "Value = [string](@($_.RegistryValue)[0]); Choices = @($_.ValidRegistryValues | ForEach-Object { [string]$_ }); " +
             "Labels = @($_.ValidDisplayValues | ForEach-Object { [string]$_ }) } }); ConvertTo-Json -InputObject $out -Compress -Depth 4";
-        var properties = JsonSerializer.Deserialize<AdapterPropertyInfo[]>(Run(script)) ?? [];
+        var properties = JsonSerializer.Deserialize<AdapterPropertyInfo[]>(WindowsPowerShell.Run(script)) ?? [];
         return properties.Where(p => Supported.ContainsKey(p.Key) && p.Choices.Length > 0 &&
             IsNumeric(p.Value) && p.Choices.All(IsNumeric) && p.Choices.Contains(p.Value)).DistinctBy(p => p.Key).ToArray();
     }
@@ -83,6 +61,6 @@ internal static class AdapterProperties
             "Set-NetAdapterAdvancedProperty -InputObject $p[0] -RegistryValue '" + desired + "' -NoRestart -Confirm:$false; " +
             "$new = @(Get-NetAdapterAdvancedProperty -Name $name -AllProperties -IncludeHidden | Where-Object { $_.RegistryKeyword -ceq '" + key + "' }); " +
             "if ($new.Count -ne 1 -or [string](@($new[0].RegistryValue)[0]) -cne '" + desired + "') { throw 'Adapter property verification failed' };";
-        _ = Run(script);
+        _ = WindowsPowerShell.Run(script);
     }
 }
