@@ -10,12 +10,13 @@ namespace Munii;
 
 internal sealed class RecoveryWindow : Window
 {
-    private readonly RecoveryService service = new(SettingCatalog.Root, SettingCatalog.All);
+    private RecoveryService service = new(SettingCatalog.Root, SettingCatalog.All);
     private readonly StackPanel cards = new();
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button restore = new() { Content = "Restore selected", Padding = new Thickness(18, 8, 18, 8) };
     private readonly Button select = new() { Content = "Select all restorable", Padding = new Thickness(18, 8, 18, 8) };
     private readonly Button refresh = new() { Content = "Refresh", Padding = new Thickness(18, 8, 18, 8) };
+    private readonly Button attach = new() { Content = "Import recovery records", Padding = new Thickness(18, 8, 18, 8) };
     private readonly Button backup = new() { Content = "Export backup records", Padding = new Thickness(18, 8, 18, 8) };
     private readonly Button point = new() { Content = "Create Windows restore point", Padding = new Thickness(18, 8, 18, 8) };
     private readonly List<(CheckBox Control, RecoveryItem Item)> choices = new();
@@ -40,7 +41,7 @@ internal sealed class RecoveryWindow : Window
         DockPanel.SetDock(header, Dock.Top);
         panel.Children.Add(header);
         var footer = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
-        foreach (var button in new[] { select, restore, refresh, backup, point })
+        foreach (var button in new[] { select, restore, refresh, backup, attach, point })
         {
             button.Margin = new Thickness(0, 0, 8, 0);
             footer.Children.Add(button);
@@ -57,6 +58,7 @@ internal sealed class RecoveryWindow : Window
         };
         restore.Click += async (_, _) => await RestoreSelected();
         backup.Click += (_, _) => ExportBackup();
+        attach.Click += async (_, _) => await ImportBackup();
         point.Click += async (_, _) =>
         {
             if (busy || MessageBox.Show(this, "Create a Windows restore point using administrator permission?",
@@ -73,7 +75,7 @@ internal sealed class RecoveryWindow : Window
     private void SetBusy(bool value)
     {
         busy = value;
-        select.IsEnabled = refresh.IsEnabled = backup.IsEnabled = point.IsEnabled = !value;
+        select.IsEnabled = refresh.IsEnabled = backup.IsEnabled = attach.IsEnabled = point.IsEnabled = !value;
         restore.IsEnabled = !value && choices.Any(c => c.Control.IsChecked == true);
     }
 
@@ -83,6 +85,7 @@ internal sealed class RecoveryWindow : Window
         status.Text = "Checking saved values and live settings…";
         try
         {
+            service = new RecoveryService(SettingCatalog.Root, SettingCatalog.All);
             var items = await Task.Run(service.Inspect);
             cards.Children.Clear();
             choices.Clear();
@@ -117,6 +120,38 @@ internal sealed class RecoveryWindow : Window
                 $"{pending} saved changes · {items.Count(i => i.CanRestore)} restorable";
         }
         catch (Exception e) { status.Text = e.Message; }
+        finally { SetBusy(false); }
+    }
+
+    private async Task ImportBackup()
+    {
+        if (busy) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "JSON backup (*.json)|*.json", CheckFileExists = true };
+        if (dialog.ShowDialog(this) != true) return;
+        SetBusy(true);
+        try
+        {
+            var preview = await Task.Run(() => RecoveryArchive.Preview(dialog.FileName));
+            var eligible = preview.Where(item => item.Entry is not null && item.Error is null).ToArray();
+            string message = $"{eligible.Length} compatible records · {preview.Count - eligible.Length} skipped. ";
+            if (eligible.Length == 0) { status.Text = message + string.Join("\n", preview.Take(6).Select(i => i.Error)); return; }
+            string labels = string.Join("\n", eligible.Take(12).Select(i => $"{i.Entry!.Name}: {i.Entry.Display(i.Record.Desired)} → {i.Entry.Display(i.Record.Original)}"));
+            if (MessageBox.Show(this, message + "\nOnly recovery records matching live values are attached; Windows settings are unchanged until you choose to restore.\n\n" + labels,
+                "Import recovery records", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+            int completed = 0;
+            var errors = new List<string>();
+            await Task.Run(() =>
+            {
+                foreach (var item in eligible)
+                {
+                    var entry = item.Entry!;
+                    try { entry.Journal(SettingCatalog.Root).Import(entry.Setting, item.Record); completed++; }
+                    catch (Exception error) { errors.Add(entry.Name + ": " + error.Message); }
+                }
+            });
+            await Refresh($"{completed} records attached; {errors.Count} failed. " + string.Join("\n", errors));
+        }
+        catch (Exception error) { status.Text = error.Message; }
         finally { SetBusy(false); }
     }
 
