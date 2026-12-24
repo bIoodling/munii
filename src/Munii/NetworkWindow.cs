@@ -65,6 +65,13 @@ internal sealed class NetworkWindow : Window
         adapterActions.Children.Add(Action("Refresh adapters", Load));
         adapterActions.Children.Add(Action("Sample traffic", SampleRate));
         adapterActions.Children.Add(Action("Configure IPv4 DNS", ConfigureDns));
+        adapterActions.Children.Add(Action("Advanced adapter properties", () =>
+        {
+            if (adapters.SelectedItem is not NetworkLink selected || !Guid.TryParse(selected.Id, out var id))
+                throw new InvalidOperationException("Select an available adapter.");
+            new AdapterPropertyWindow(Owner, id).ShowDialog();
+            return Task.CompletedTask;
+        }));
         adapterCard.Children.Add(adapterActions);
         stack.Children.Add(Wrap(adapterCard));
 
