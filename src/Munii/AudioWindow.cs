@@ -56,9 +56,7 @@ internal sealed class AudioWindow : ModuleWindow
             panel.Children.Add(mute);
             Action(panel, "Apply mute state", async () =>
             {
-                setting.Remember();
-                Change(setting.Entry, control.Current, mute.IsChecked == true ? "Muted" : "Unmuted");
-                await Load();
+                await Apply(setting, control.Current, mute.IsChecked == true ? "Muted" : "Unmuted");
             });
             return;
         }
@@ -79,9 +77,24 @@ internal sealed class AudioWindow : ModuleWindow
             double value = slider.Value;
             if (control.Target.Session is null && value > 0)
                 throw new InvalidOperationException("Positive amplifier gain must be configured in the device's own control panel.");
-            setting.Remember();
-            Change(setting.Entry, control.Current, value.ToString("0.###", CultureInfo.InvariantCulture));
-            await Load();
+            await Apply(setting, control.Current, value.ToString("0.###", CultureInfo.InvariantCulture));
         });
+    }
+
+    private async Task Apply(AudioSetting setting, string expected, string desired)
+    {
+        if (expected == desired) return;
+        var entry = setting.Entry;
+        if (MessageBox.Show(this, $"Apply {entry.Name}? Audio may change immediately. The original value will be saved for restoration.",
+            "Apply audio change", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+        await Task.Run(() =>
+        {
+            setting.Remember();
+            var journal = entry.Journal(SettingCatalog.Root);
+            var record = journal.Pending;
+            if (record is null) journal.Apply(setting, expected, desired);
+            else journal.Replace(setting, expected, desired, record);
+        });
+        await Load();
     }
 }
