@@ -90,6 +90,8 @@ internal sealed class NvidiaSetting(NvidiaDefinition definition) : ICompareSetti
                 throw new InvalidOperationException("Unrecognised driver setting value.");
             session.Write(definition.NativeId, uint.Parse(value, CultureInfo.InvariantCulture));
         }
+        if (session.Read(definition.NativeId, out _) != value)
+            throw new InvalidOperationException("The driver did not accept the requested profile value. No settings were saved.");
         session.Save();
     }
 
