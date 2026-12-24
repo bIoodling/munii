@@ -24,6 +24,7 @@ internal sealed class StorageWindow : ModuleWindow
         Cards.Children.Clear();
         var overview = Card("Storage management");
         Action(overview, "Refresh storage", Refresh);
+        Action(overview, "Review temporary files", () => { new TempCleanupWindow(Owner).ShowDialog(); return Task.CompletedTask; });
         Action(overview, "Open Windows storage settings", () => { OpenSettings("ms-settings:storagesense"); return Task.CompletedTask; });
         Action(overview, "Open Optimize Drives", () =>
         {
