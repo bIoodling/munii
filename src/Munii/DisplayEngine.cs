@@ -130,7 +130,6 @@ internal static class DisplayEngine
     private static DisplayMode Rotate(DisplayMode current, int orientation) =>
         (current.Orientation & 1) == (orientation & 1) ? current with { Orientation = orientation } :
             current with { Orientation = orientation, Width = current.Height, Height = current.Width };
-    }
 
     public static void Test(string device, DisplayMode desired)
     {
@@ -168,7 +167,7 @@ internal static class DisplayEngine
         current.Height = checked((uint)desired.Height);
         current.Frequency = checked((uint)desired.Hertz);
         current.Orientation = checked((uint)desired.Orientation);
-        current.Fields = 0x80000 | 0x100000 | 0x400000 | (rotation ? 0x80u : 0u);
+        current.Fields = 0x80000 | 0x100000 | 0x400000 | (rotation || (current.Fields & 0x80) != 0 ? 0x80u : 0u);
         return current;
     }
 
