@@ -11,6 +11,12 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="System.Management" Version="10.0.16" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
     <Compile Include="../Common/DnsConfiguration.cs" Link="DnsConfiguration.cs" />
+    <Compile Include="../Common/AdapterProperties.cs" Link="AdapterProperties.cs" />
+    <Compile Include="../Common/ServiceStartup.cs" Link="ServiceStartup.cs" />
+    <Compile Include="../Common/WindowsPowerShell.cs" Link="WindowsPowerShell.cs" />
+    <Compile Include="../Common/MemoryAgent.cs" Link="MemoryAgent.cs" />
+    <Compile Include="../Common/PageFileConfig.cs" Link="PageFileConfig.cs" />
   </ItemGroup>
 </Project>

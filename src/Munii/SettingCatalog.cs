@@ -14,6 +14,8 @@ internal sealed record SettingEntry(ISetting Setting, string Name, string Catego
     {
         if (Setting is RegistryDwordSetting) return RegistryDwordSetting.Display(value);
         if (Setting is InputSetting input) return input.Display(value);
+        if (Setting is StartupSetting) return StartupSetting.Describe(value);
+        if (Setting is GameConfigSetting game) return game.Display(value);
         if (Setting is DisplaySetting)
             return DisplaySetting.Decode(value).ToString();
         if (Setting is PowerPlan)
@@ -38,6 +40,20 @@ internal static class SettingCatalog
         .Concat(SavedDisplays())
         .Concat(SavedProcesses())
         .Concat(SavedDns())
+        .Concat(StartupSetting.Saved())
+        .Concat(GameConfigSetting.RecoveryEntries())
+        .Concat(AudioSetting.Saved())
+        .Concat(NvidiaSetting.Saved())
+        .Concat(AdapterPropertySetting.Saved())
+        .Concat(DdcSetting.Saved())
+        .Concat(ScalingSetting.Saved())
+        .Concat(ServiceStartupSetting.Saved())
+        .Concat(TempFileSetting.Saved())
+        .Concat(MemoryFeatureSetting.Saved())
+        .Concat(ScheduledTaskSetting.Saved())
+        .Concat(PageFileSetting.Saved())
+        .Concat(NativeDesktopSetting.Entries())
+        .Append(new MouseAccelerationSetting().Entry)
         .ToArray();
 
     private static IEnumerable<SettingEntry> SavedDns()

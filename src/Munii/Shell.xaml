@@ -55,7 +55,8 @@
   <DataTemplate x:Key="Overview">
    <StackPanel Margin="26,14">
     <Grid Margin="6,0,6,15" Height="152" ClipToBounds="True">
-     <Viewbox Stretch="Fill" Opacity="0.55">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Viewbox Grid.ColumnSpan="2" Stretch="Fill" Opacity="0.55">
       <Canvas Width="900" Height="152">
        <Path Data="M310,152 C490,12 552,222 748,34 Q818,-18 943,4 L926,80 C764,-35 714,187 541,129 Q415,90 310,152" Stroke="{DynamicResource Muted}" StrokeThickness="0.7">
         <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0.28,1"><GradientStop Color="#00888888"/><GradientStop Color="#26888888" Offset="0.47"/><GradientStop Color="#D0AAAAAA" Offset="0.6"/><GradientStop Color="#00888888" Offset="0.84"/></LinearGradientBrush></Path.Fill>
@@ -63,10 +64,40 @@
       </Canvas>
      </Viewbox>
      <StackPanel VerticalAlignment="Center" Margin="14,0">
-      <TextBlock FontSize="42" FontWeight="Light"><Run FontWeight="SemiBold">munii</Run> tweaks</TextBlock>
-      <TextBlock FontSize="17" Foreground="{DynamicResource Muted}" Text="System overview"/>
+      <TextBlock FontSize="34" FontWeight="Light"><Run FontWeight="SemiBold">munii</Run> tweaks</TextBlock>
+      <TextBlock FontSize="15" Foreground="{DynamicResource Muted}" Text="advanced system optimisation"/>
      </StackPanel>
+     <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,10" Margin="6,8" VerticalAlignment="Center">
+      <StackPanel>
+       <TextBlock Text="System" FontWeight="SemiBold" FontSize="17" Margin="0,0,0,6"/>
+       <TextBlock Text="{Binding Cpu}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Cpu}" Margin="0,3"/>
+       <TextBlock Text="{Binding Graphics}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Graphics}" Margin="0,3"/>
+       <TextBlock Text="{Binding Memory}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Memory}" Margin="0,3"/>
+      </StackPanel>
+     </Border>
     </Grid>
+    <TextBlock FontSize="19" FontWeight="SemiBold" Margin="8,4,0,10" Text="Presets"/>
+    <UniformGrid Columns="4" Margin="0,0,0,10">
+     <Border Style="{StaticResource Card}"><Button Click="ShowPresets" Tag="Performance" Content="Performance"/></Border>
+     <Border Style="{StaticResource Card}"><Button Click="ShowPresets" Tag="Balanced" Content="Balanced"/></Border>
+     <Border Style="{StaticResource Card}"><Button Click="ShowPresets" Tag="Battery Saver" Content="Battery saver"/></Border>
+     <Border Style="{StaticResource Card}"><Button Click="ShowCustomPresets" Content="Custom"/></Border>
+    </UniformGrid>
+    <UniformGrid Columns="4" Margin="0,0,0,10">
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowDisplay" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Display" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Resolution · refresh rate" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowCpu" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="CPU" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Scheduling · power" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowGpu" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="GPU" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Graphics · driver" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowMemory" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Memory" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="RAM · paging" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowController" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Controller" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Profiles · sticks" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowGames" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Games" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Library · settings" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowWindowsPolicies" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="System" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Windows · policies" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowStorage" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Storage" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Disks · health" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowAudio" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Audio" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Endpoints · volume" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowNetwork" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Network" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Adapters · DNS" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowStartup" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Startup" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Applications · services" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+     <Border Style="{StaticResource Card}" Padding="6"><Button Click="ShowRecovery" HorizontalContentAlignment="Left"><StackPanel><TextBlock Text="Recovery" FontSize="17" FontWeight="SemiBold"/><TextBlock Text="Restore changes" FontSize="11" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/></StackPanel></Button></Border>
+    </UniformGrid>
+    <TextBlock FontSize="19" FontWeight="SemiBold" Margin="8,8,0,10" Text="System information"/>
     <Border Style="{StaticResource Card}"><StackPanel>
      <TextBlock Style="{StaticResource LabelText}" Text="Processor"/>
      <TextBlock Style="{StaticResource ValueText}" Text="{Binding Cpu}"/>
@@ -85,7 +116,7 @@
       <TextBlock Style="{StaticResource ValueText}" Text="{Binding VideoMemory}"/>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
-      <TextBlock Style="{StaticResource LabelText}" Text="Applied settings"/>
+      <TextBlock Style="{StaticResource LabelText}" Text="Saved changes"/>
       <TextBlock Style="{StaticResource ValueText}" Text="{Binding RecoverySummary}"/>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
@@ -147,16 +178,27 @@
    <Button x:Name="Home" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
    <Button x:Name="Hardware" Style="{StaticResource Icon}" ToolTip="Hardware" Content="&#xE964;" Click="ShowHardware"/>
    <Button x:Name="Display" Style="{StaticResource Icon}" ToolTip="Display" Content="&#xE7F4;" Click="ShowDisplay"/>
-   <Button x:Name="Presets" Style="{StaticResource Icon}" ToolTip="Power presets" Content="&#xE8D9;" Click="ShowPresets"/>
+   <Button x:Name="Presets" Style="{StaticResource Icon}" ToolTip="Global presets" Content="&#xE8D9;" Click="ShowPresets"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Power plan presets" Content="&#xE83E;" Click="ShowPowerPresets"/>
    <Button x:Name="Power" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
+   <Button Style="{StaticResource Icon}" ToolTip="CPU and thermal" Content="&#xE950;" Click="ShowCpu"/>
    <Button x:Name="Policy" Style="{StaticResource Icon}" ToolTip="CPU and power policies" Content="&#xE950;" Click="ShowPolicies"/>
    <Button x:Name="Inputs" Style="{StaticResource Icon}" ToolTip="Keyboard and mouse" Content="&#xE765;" Click="ShowInputs"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Mouse diagnostics" Content="&#xE962;" Click="ShowMouseDiagnostics"/>
    <Button x:Name="Controller" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
    <Button x:Name="WindowsPolicies" Style="{StaticResource Icon}" ToolTip="Windows policies" Content="&#xE713;" Click="ShowWindowsPolicies"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Advanced desktop and pointer preferences" Content="&#xE713;" Click="ShowNativeDesktop"/>
    <Button x:Name="Desktop" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
    <Button x:Name="Network" Style="{StaticResource Icon}" ToolTip="Network" Content="&#xE839;" Click="ShowNetwork"/>
    <Button x:Name="Benchmark" Style="{StaticResource Icon}" ToolTip="Benchmark" Content="&#xE9D2;" Click="ShowBenchmark"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Process profiles" Content="&#xE8B7;" Click="ShowProcessProfiles"/>
    <Button x:Name="Processes" Style="{StaticResource Icon}" ToolTip="Processes" Content="&#xE9D9;" Click="ShowProcesses"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Graphics" Content="&#xE7F8;" Click="ShowGpu"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Memory" Content="&#xE950;" Click="ShowMemory"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Storage" Content="&#xEDA2;" Click="ShowStorage"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Startup and services" Content="&#xE81E;" Click="ShowStartup"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Games" Content="&#xE7FC;" Click="ShowGames"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Audio" Content="&#xE767;" Click="ShowAudio"/>
    <Button x:Name="Recovery" Style="{StaticResource Icon}" ToolTip="Recovery" Content="&#xE777;" Click="ShowRecovery"/>
     </StackPanel>
    </ScrollViewer>
@@ -166,6 +208,7 @@
   </ScrollViewer>
   <Border Grid.Column="1" Grid.Row="2" Margin="32,0" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
    <DockPanel LastChildFill="False">
+    <CheckBox x:Name="LiveMonitor" DockPanel.Dock="Right" Content="Live monitoring" Foreground="{DynamicResource Ink}" VerticalAlignment="Center" Margin="14,0" Checked="ToggleLiveMonitoring" Unchecked="ToggleLiveMonitoring"/>
     <Button x:Name="Action" DockPanel.Dock="Right" VerticalAlignment="Center" Background="{DynamicResource Hover}" Click="FooterAction" Padding="24,10" FontWeight="SemiBold"/>
     <TextBlock x:Name="Status" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
    </DockPanel>

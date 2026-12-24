@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Munii;
 
@@ -16,6 +17,7 @@ public partial class Shell : Window
         "munii", "theme.txt");
 
     private bool light, about, refreshing;
+    private readonly DispatcherTimer liveTimer = new() { Interval = TimeSpan.FromSeconds(5) };
     private Snapshot? latest;
     private string snapshotStatus = "Reading system information…";
     private readonly bool persist;
@@ -38,6 +40,8 @@ public partial class Shell : Window
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         ApplyPalette();
+        liveTimer.Tick += async (_, _) => { if (!about && IsVisible) await RefreshAsync(); };
+        Closed += (_, _) => liveTimer.Stop();
         Navigate(false);
         Loaded += async (_, _) => await RefreshAsync();
         StateChanged += (_, _) =>
@@ -91,6 +95,7 @@ public partial class Shell : Window
     private void Navigate(bool showAbout)
     {
         about = showAbout;
+        LiveMonitor.Visibility = about ? Visibility.Collapsed : Visibility.Visible;
         Home.SetResourceReference(BackgroundProperty, about ? "Surface" : "Hover");
         Info.SetResourceReference(BackgroundProperty, about ? "Hover" : "Surface");
         Page.Content = null;
@@ -133,11 +138,18 @@ public partial class Shell : Window
             snapshotStatus = $"Updated at {DateTime.Now:t}";
             if (!about) Page.Content = latest;
         }
+        catch (Exception e) { snapshotStatus = "System information unavailable: " + e.Message; }
         finally
         {
             refreshing = false;
             UpdateStatus();
         }
+    }
+
+    private void ToggleLiveMonitoring(object sender, RoutedEventArgs args)
+    {
+        if (LiveMonitor.IsChecked == true) liveTimer.Start();
+        else liveTimer.Stop();
     }
 
     private async void FooterAction(object sender, RoutedEventArgs args)
@@ -146,6 +158,17 @@ public partial class Shell : Window
         else await RefreshAsync();
     }
 
+    private void ShowMouseDiagnostics(object sender, RoutedEventArgs args) => new MouseDiagnosticsWindow(this).ShowDialog();
+    private void ShowCustomPresets(object sender, RoutedEventArgs args) => new CustomPresetWindow(this).ShowDialog();
+    private void ShowCpu(object sender, RoutedEventArgs args) => new CpuWindow(this).ShowDialog();
+    private void ShowNativeDesktop(object sender, RoutedEventArgs args) => new NativeDesktopWindow(this).ShowDialog();
+    private void ShowProcessProfiles(object sender, RoutedEventArgs args) => new ProcessProfileWindow(this).ShowDialog();
+    private void ShowMemory(object sender, RoutedEventArgs args) => new MemoryWindow(this).ShowDialog();
+    private void ShowStorage(object sender, RoutedEventArgs args) => new StorageWindow(this).ShowDialog();
+    private void ShowStartup(object sender, RoutedEventArgs args) => new StartupWindow(this).ShowDialog();
+    private void ShowGames(object sender, RoutedEventArgs args) => new GamesWindow(this).ShowDialog();
+    private void ShowAudio(object sender, RoutedEventArgs args) => new AudioWindow(this).ShowDialog();
+    private void ShowGpu(object sender, RoutedEventArgs args) => new GpuWindow(this).ShowDialog();
     private void ShowHardware(object sender, RoutedEventArgs args) => new InventoryWindow(this).ShowDialog();
     private void ShowDisplay(object sender, RoutedEventArgs args) => new DisplayWindow(this).ShowDialog();
     private void ShowNetwork(object sender, RoutedEventArgs args) => new NetworkWindow(this).ShowDialog();
@@ -157,7 +180,8 @@ public partial class Shell : Window
     private void ShowController(object sender, RoutedEventArgs args) => new ControllerWindow(this).ShowDialog();
     private void ShowInputs(object sender, RoutedEventArgs args) => new InputWindow(this).ShowDialog();
     private void ShowPolicies(object sender, RoutedEventArgs args) => new PolicyWindow(this).ShowDialog();
-    private void ShowPresets(object sender, RoutedEventArgs args) => new PresetWindow(this).ShowDialog();
+    private void ShowPresets(object sender, RoutedEventArgs args) => new RecommendedPresetWindow(this, (sender as FrameworkElement)?.Tag as string ?? "Balanced").ShowDialog();
+    private void ShowPowerPresets(object sender, RoutedEventArgs args) => new PresetWindow(this).ShowDialog();
     private void ShowPower(object sender, RoutedEventArgs args) => new PowerWindow(this).ShowDialog();
     private void ShowAbout(object sender, RoutedEventArgs args) => Navigate(true);
     private void ShowHome(object sender, RoutedEventArgs args) => Navigate(false);

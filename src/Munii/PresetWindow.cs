@@ -21,8 +21,11 @@ internal sealed class PresetWindow : Window
     private string currentName = "";
     private ChangeRecord? record;
 
-    public PresetWindow(Window owner)
+    private string? requestedPreset;
+
+    public PresetWindow(Window owner, string? requested = null)
     {
+        requestedPreset = requested;
         Owner = owner;
         Title = "Power presets";
         Width = 600;
@@ -66,7 +69,8 @@ internal sealed class PresetWindow : Window
             currentName = state.Plans.FirstOrDefault(p => p.Id == current)?.Name ?? current;
             record = state.Record;
             presets.ItemsSource = state.Presets;
-            presets.SelectedItem = state.Presets.FirstOrDefault(p => p.Plan.Id == current) ?? state.Presets.FirstOrDefault();
+            presets.SelectedItem = state.Presets.FirstOrDefault(p => p.Name == requestedPreset) ?? state.Presets.FirstOrDefault(p => p.Plan.Id == current) ?? state.Presets.FirstOrDefault();
+            requestedPreset = null;
             status.Text = message ?? (record is null ? "No saved power plan change." : "Original plan is retained for restoration.");
         }
         catch (Exception e) { status.Text = e.Message; presets.ItemsSource = null; }

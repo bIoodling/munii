@@ -32,9 +32,7 @@ internal record Snapshot(string Cpu, string Memory, string Storage, string Proce
         var root = SettingCatalog.Root;
         var entries = SettingCatalog.All.Where(entry =>
             File.Exists(Path.Combine(root, entry.JournalFolder, "pending.json"))).ToArray();
-        var records = new RecoveryService(root, entries).Inspect();
-        int applied = records.Count(record => record.Record is not null && record.Error is null && record.Current == record.Record.Desired);
-        return $"{applied} applied · {records.Count - applied} saved or unresolved";
+        return entries.Length == 0 ? "No saved changes" : $"{entries.Length} saved changes · verify in Recovery";
     }
 
     public static Snapshot Capture()

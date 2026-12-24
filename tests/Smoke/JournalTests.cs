@@ -58,7 +58,16 @@ internal static class JournalTests
             Assert(setting.Value == "original" && journal.Pending is null);
             journal.Apply(setting, "original", "original");
             Assert(journal.Pending is null);
-            Console.WriteLine("Passed durable journal and rollback checks");
+            var archived = new ChangeRecord("test", "original", "desired");
+            Throws<InvalidOperationException>(() => journal.Import(setting, archived));
+            Assert(journal.Pending is null && setting.Value == "original");
+            setting.Value = "desired";
+            journal.Import(setting, archived);
+            Assert(journal.Pending == archived && setting.Value == "desired");
+            Throws<InvalidOperationException>(() => journal.Import(setting, archived));
+            journal.Restore(setting);
+            Assert(journal.Pending is null && setting.Value == "original");
+            Console.WriteLine("Passed durable journal, imported recovery and rollback checks");
         }
         finally { Directory.Delete(directory, true); }
     }

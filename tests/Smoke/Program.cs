@@ -42,8 +42,9 @@ static class Program
         }
         JournalTests.Run();
         PowerTests.Run();
-        PolicyTests.Run();
-        InputTests.Run();
+        bool extended = args.Contains("--extended-native", StringComparer.Ordinal);
+        PolicyTests.Run(extended);
+        InputTests.Run(extended);
         RecoveryTests.Run();
         PresetTests.Run();
         TrialTests.Run();

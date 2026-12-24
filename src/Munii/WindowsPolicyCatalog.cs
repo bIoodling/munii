@@ -34,7 +34,7 @@ internal static class WindowsPolicyCatalog
     private const string StartUrl = "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-startmenu";
     private const string WpnUrl = "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wpn";
 
-    public static IReadOnlyList<PolicyDefinition> Definitions { get; } =
+    private static readonly IReadOnlyList<PolicyDefinition> Curated =
     [
         new("policy-search-history", "Explorer search suggestions", "Privacy", "Stops File Explorer suggesting and storing past search text. Search remains available.", "WindowsExplorer.admx", "DisableSearchBoxSuggestions", Explorer, "DisableSearchBoxSuggestions", ExplorerUrl),
         new("policy-literal-sort", "Literal filename sorting", "Explorer", "Uses digit-by-digit sorting instead of numeric filename sorting.", "WindowsExplorer.admx", "NoStrCmpLogical", LegacyExplorer, "NoStrCmpLogical", ExplorerUrl),
@@ -52,6 +52,10 @@ internal static class WindowsPolicyCatalog
         new("policy-spotlight-desktop", "Spotlight desktop collection", "Privacy", "Removes the Spotlight collection background choice in Personalization.", "CloudContent.admx", "DisableSpotlightCollectionOnDesktop", Content, "DisableSpotlightCollectionOnDesktop", ExperienceUrl, EnterpriseOnly: true, MinimumBuild: 22000),
         new("policy-spotlight-notifications", "Spotlight notification suggestions", "Privacy", "Stops Spotlight app and feature suggestions in Action Center.", "CloudContent.admx", "DisableWindowsSpotlightOnActionCenter", Content, "DisableWindowsSpotlightOnActionCenter", ExperienceUrl, EnterpriseOnly: true, SpotlightDependent: true)
     ];
+
+    private static readonly Lazy<IReadOnlyList<PolicyDefinition>> Catalog = new(() =>
+        Curated.Concat(ExtendedWindowsPolicies.Discover()).DistinctBy(item => (item.Key.ToUpperInvariant(), item.Value.ToUpperInvariant())).ToArray());
+    public static IReadOnlyList<PolicyDefinition> Definitions => Catalog.Value;
 
     public static bool SupportedEdition(string? edition, bool enterpriseOnly)
     {
