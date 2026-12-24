@@ -10,5 +10,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Common/DnsConfiguration.cs" Link="DnsConfiguration.cs" />
+    <Compile Include="../Common/AdapterProperties.cs" Link="AdapterProperties.cs" />
   </ItemGroup>
 </Project>
