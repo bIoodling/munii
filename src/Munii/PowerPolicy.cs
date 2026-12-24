@@ -18,7 +18,7 @@ internal sealed class PowerPolicy(Guid plan, PowerPolicyDefinition definition, b
     private static readonly Guid Disk = new("0012ee47-9041-4b5d-9b77-535fba8b1442");
     private static readonly Guid Pcie = new("501a4d13-42af-4429-9fd1-a8218c268e20");
 
-    public static IReadOnlyList<PowerPolicyDefinition> Definitions { get; } =
+    private static readonly IReadOnlyList<PowerPolicyDefinition> BuiltIn =
     [
         new("cpu-min", "Minimum processor state", "CPU", "Minimum processor performance request. Higher values may increase idle power and heat.", Processor, new("893dee8e-2bef-41e0-89c6-b55d0929964c"), 0, 100, "%", "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-perf-state-engine-minperformance", "cpu-max", true),
         new("cpu-max", "Maximum processor state", "CPU", "Maximum processor performance request. Lower values may reduce available performance.", Processor, new("bc5038f7-23e0-4960-96da-33abaf5935ec"), 0, 100, "%", "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/options-for-perf-state-engine-maxperformance", "cpu-min"),
@@ -31,6 +31,11 @@ internal sealed class PowerPolicy(Guid plan, PowerPolicyDefinition definition, b
         new("disk-idle", "Disk idle timeout", "Storage", "Time until supported idle disks power down. Zero disables the timeout.", Disk, new("6738e2c4-e8a5-4a42-b16a-e040e769756e"), 0, 86400, "seconds", "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/disk-settings-disk-idle-timeout"),
         new("pcie-aspm", "PCI Express link power saving", "Power", "0 disables link power saving, 1 requests moderate savings, 2 requests maximum savings if supported.", Pcie, new("ee12f906-d277-404b-b6da-e5fa1a576df5"), 0, 2, "index", "https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/power-management-for-storage-hardware-devices-nvme")
     ];
+
+    private static readonly Lazy<IReadOnlyList<PowerPolicyDefinition>> Catalog = new(() =>
+        BuiltIn.Concat(ExtendedPowerPolicies.Discover()).DistinctBy(item => item.Setting).ToArray());
+
+    public static IReadOnlyList<PowerPolicyDefinition> Definitions => Catalog.Value;
 
     public PowerPolicyDefinition Definition => definition;
     public string Id => $"{definition.Id}-{plan:D}-{(battery ? "dc" : "ac")}";
