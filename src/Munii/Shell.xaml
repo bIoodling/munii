@@ -187,6 +187,7 @@
    <Button Style="{StaticResource Icon}" ToolTip="Mouse diagnostics" Content="&#xE962;" Click="ShowMouseDiagnostics"/>
    <Button x:Name="Controller" Style="{StaticResource Icon}" ToolTip="Controller" Content="&#xE7FC;" Click="ShowController"/>
    <Button x:Name="WindowsPolicies" Style="{StaticResource Icon}" ToolTip="Windows policies" Content="&#xE713;" Click="ShowWindowsPolicies"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Advanced desktop and pointer preferences" Content="&#xE713;" Click="ShowNativeDesktop"/>
    <Button x:Name="Desktop" Style="{StaticResource Icon}" ToolTip="Desktop effects" Content="&#xE770;" Click="ShowDesktop"/>
    <Button x:Name="Network" Style="{StaticResource Icon}" ToolTip="Network" Content="&#xE839;" Click="ShowNetwork"/>
    <Button x:Name="Benchmark" Style="{StaticResource Icon}" ToolTip="Benchmark" Content="&#xE9D2;" Click="ShowBenchmark"/>
