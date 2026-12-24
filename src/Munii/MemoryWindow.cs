@@ -5,6 +5,7 @@ using System.Linq;
 using System.Management;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Munii;
 
@@ -60,6 +61,30 @@ internal sealed class MemoryWindow : ModuleWindow
         });
         var paging = Card("Paging files");
         foreach (string line in await Task.Run(ReadPaging)) Detail(paging, line);
+        Detail(paging, "Advanced · only existing manually managed page files can be changed here. Changes require a Windows restart.");
+        try
+        {
+            foreach (var file in await Task.Run(PageFileConfig.Read))
+            {
+                var entry = new PageFileSetting(file.Name).Entry();
+                var card = Card(entry.Name);
+                var initial = new TextBox { Text = file.InitialSize.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+                var maximum = new TextBox { Text = file.MaximumSize.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+                Detail(card, "Initial size (MiB)"); card.Children.Add(initial);
+                Detail(card, "Maximum size (MiB)"); card.Children.Add(maximum);
+                Action(card, "Apply after restart", async () =>
+                {
+                    var target = PageFileConfig.Parse(initial.Text.Trim() + ":" + maximum.Text.Trim());
+                    string desired = FormattableString.Invariant($"{target.Initial}:{target.Maximum}");
+                    Change(entry, FormattableString.Invariant($"{file.InitialSize}:{file.MaximumSize}"), desired);
+                    await Refresh();
+                });
+                var journal = entry.Journal(SettingCatalog.Root);
+                if (journal.Pending is ChangeRecord saved)
+                    Action(card, "Restore original", async () => { journal.Restore(entry.Setting, saved); await Refresh(); });
+            }
+        }
+        catch (Exception error) { Detail(paging, error.Message); }
     }
 
     private static string[] ReadPressure()
