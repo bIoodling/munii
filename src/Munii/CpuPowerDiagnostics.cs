@@ -18,7 +18,7 @@ internal sealed record CpuPowerSnapshot(IReadOnlyList<ProcessorIdentity> Process
     IReadOnlyList<ThermalReading> Thermal, IReadOnlyList<BatteryReading> Batteries,
     string? Chassis, string ActivePlan, IReadOnlyList<Plan> Plans)
 {
-    public bool HasBattery => Power is { BatteryFlag: not (128 or 255) } || Batteries.Count > 0;
+    public bool HasBattery => (Power is { } p && p.BatteryFlag != 255 && (p.BatteryFlag & 128) == 0) || Batteries.Count > 0;
     public bool IsMobile => HasBattery || Chassis is "Mobile" or "Slate";
     public bool Hybrid => Topology?.Heterogeneous == true;
     public bool X3d => Processors.Any(p => p.Vendor.Contains("AMD", StringComparison.OrdinalIgnoreCase) &&
@@ -47,10 +47,13 @@ internal static class CpuPowerDiagnostics
         try { topology = ProcessorTopology.Read(); }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or FormatException) { }
         var power = HardwareInventory.Power();
-        var batteries = power is { BatteryFlag: 128 } ? Array.Empty<BatteryReading>() : Batteries();
-        var plans = PowerPlan.Available();
-        return new CpuPowerSnapshot(processors, topology, power, Clocks(), ThermalZones(), batteries, chassis,
-            new PowerPlan().Read(), plans);
+        var batteries = power is { } p && p.BatteryFlag != 255 && (p.BatteryFlag & 128) != 0
+            ? Array.Empty<BatteryReading>() : Batteries();
+        IReadOnlyList<Plan> plans = Array.Empty<Plan>();
+        string active = "";
+        try { plans = PowerPlan.Available(); active = new PowerPlan().Read(); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or UnauthorizedAccessException) { }
+        return new CpuPowerSnapshot(processors, topology, power, Clocks(), ThermalZones(), batteries, chassis, active, plans);
     }
 
     public static IReadOnlyList<ProcessorPowerReading> Clocks()
