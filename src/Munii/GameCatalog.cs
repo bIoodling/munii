@@ -80,11 +80,10 @@ internal static class GameCatalog
 
         void Identify(string? label, string? path, string launcher)
         {
-            if (string.IsNullOrWhiteSpace(label)) return;
+            if (string.IsNullOrWhiteSpace(label) || label.StartsWith("Roblox Studio", StringComparison.OrdinalIgnoreCase)) return;
             // Match launcher titles exactly except for common editions or sequels.
-            var game = Definitions.FirstOrDefault(g => g.Aliases.Any(alias =>
-                label.Equals(alias, StringComparison.OrdinalIgnoreCase) ||
-                label.StartsWith(alias + " ", StringComparison.OrdinalIgnoreCase)));
+            var game = Definitions.FirstOrDefault(g => g.Aliases.Any(alias => label.Equals(alias, StringComparison.OrdinalIgnoreCase))) ??
+                Definitions.FirstOrDefault(g => g.Aliases.Any(alias => label.StartsWith(alias + " ", StringComparison.OrdinalIgnoreCase)));
             if (game is not null) Add(game, path, launcher);
         }
 
