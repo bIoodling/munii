@@ -222,7 +222,7 @@ internal static class GameCatalog
     }
 
     private static string? JsonString(JsonElement element, string key) =>
-        element.TryGetProperty(key, out var property) && property.ValueKind == JsonValueKind.String
+        element.ValueKind == JsonValueKind.Object && element.TryGetProperty(key, out var property) && property.ValueKind == JsonValueKind.String
             ? property.GetString() : null;
 
     private static string ReadSmall(string path)
@@ -245,6 +245,6 @@ internal static class GameCatalog
         try { action(); }
         catch (Exception e) when (Expected(e)) { }
     }
-    private static bool Expected(Exception e) => e is IOException or UnauthorizedAccessException
-        or System.Security.SecurityException or ArgumentException or JsonException or RegexMatchTimeoutException;
+    private static bool Expected(Exception e) => e is IOException || e is InvalidDataException || e is UnauthorizedAccessException
+        || e is System.Security.SecurityException || e is ArgumentException || e is JsonException || e is RegexMatchTimeoutException;
 }
