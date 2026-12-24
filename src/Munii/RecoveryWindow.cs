@@ -90,7 +90,7 @@ internal sealed class RecoveryWindow : Window
                 if (item.Record is not null)
                     stack.Children.Add(new TextBlock
                     {
-                        Text = $"Original: {item.Record.Original}\nApplied: {item.Record.Desired}\nCurrent: {item.Current ?? "Unavailable"}",
+                        Text = $"Original: {item.Entry.Display(item.Record.Original)}\nApplied: {item.Entry.Display(item.Record.Desired)}\nCurrent: {(item.Current is null ? "Unavailable" : item.Entry.Display(item.Current))}",
                         TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0)
                     });
                 cards.Children.Add(new Border
@@ -113,7 +113,7 @@ internal sealed class RecoveryWindow : Window
         var items = choices.Where(c => c.Control.IsChecked == true && c.Item.CanRestore).Select(c => c.Item).ToArray();
         if (items.Length == 0) return;
         var message = $"Restore {items.Length} selected settings?\n\n" +
-            string.Join("\n", items.Select(i => $"{i.Entry.Name}: {i.Current} → {i.Record!.Original}"));
+            string.Join("\n", items.Select(i => $"{i.Entry.Name}: {i.Entry.Display(i.Current!)} → {i.Entry.Display(i.Record!.Original)}"));
         if (MessageBox.Show(this, message, "Confirm restoration", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK)
             return;
         SetBusy(true);
