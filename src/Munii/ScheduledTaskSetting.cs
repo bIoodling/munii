@@ -54,7 +54,7 @@ internal sealed class ScheduledTaskSetting(string path, string name) : ICompareS
         if (expected is not ("0" or "1") || value is not ("0" or "1"))
             throw new ArgumentException("Unsupported scheduled task state.");
         string script = Selection() + "if ([int][bool]$t[0].Settings.Enabled -ne " + expected + ") { throw 'Task state changed' }; " +
-            (value == "1" ? "Enable-ScheduledTask" : "Disable-ScheduledTask") + " -InputObject $t[0] -Confirm:$false | Out-Null";
+            (value == "1" ? "Enable-ScheduledTask" : "Disable-ScheduledTask") + " -InputObject $t[0] | Out-Null";
         _ = WindowsPowerShell.Run(script);
     }
     public SettingEntry Entry() => new(this, name, "Scheduled tasks",
