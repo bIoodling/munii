@@ -11,6 +11,12 @@ internal sealed class DisplayWindow : Window
 {
     private readonly ComboBox monitors = new();
     private readonly ComboBox modes = new();
+    private readonly ComboBox presets = new();
+    private static readonly (int Width, int Height)[] CommonResolutions =
+    [
+        (1920, 1080), (1728, 1080), (1680, 1050), (1600, 1080), (1440, 1080),
+        (1350, 1080), (1280, 960), (1280, 1024), (1024, 768)
+    ];
     private readonly TextBlock details = new() { TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock status = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Canvas layout = new() { Height = 180 };
@@ -33,6 +39,7 @@ internal sealed class DisplayWindow : Window
         Background = (Brush)owner.Resources["Surface"];
         var panel = new StackPanel { Margin = new Thickness(28) };
         panel.Children.Add(new TextBlock { Text = "Display", FontSize = 26, FontWeight = FontWeights.SemiBold });
+        panel.Children.Add(new TextBlock { Text = "Desktop arrangement · Windows pixel coordinates", Margin = new Thickness(0, 8, 0, 0) });
         panel.Children.Add(layout);
         panel.Children.Add(new TextBlock { Text = "Connected display" });
         monitors.Margin = new Thickness(0, 6, 0, 12);
@@ -41,6 +48,9 @@ internal sealed class DisplayWindow : Window
         panel.Children.Add(new TextBlock { Text = "Supported modes", Margin = new Thickness(0, 20, 0, 0) });
         modes.Margin = new Thickness(0, 6, 0, 12);
         panel.Children.Add(modes);
+        panel.Children.Add(new TextBlock { Text = "Common supported resolution presets" });
+        presets.Margin = new Thickness(0, 6, 0, 12);
+        panel.Children.Add(presets);
         var actions = new WrapPanel();
         actions.Children.Add(test);
         actions.Children.Add(apply);
@@ -68,7 +78,17 @@ internal sealed class DisplayWindow : Window
         monitors.SelectionChanged += async (_, _) => { if (!busy) await LoadModes(); };
         test.Click += async (_, _) => await Test();
         apply.Click += async (_, _) => await Apply();
-        modes.SelectionChanged += (_, _) => UpdateApply();
+        modes.SelectionChanged += (_, _) =>
+        {
+            if (!busy && presets.SelectedItem is DisplayMode preset && !Equals(preset, modes.SelectedItem))
+                presets.SelectedIndex = -1;
+            UpdateApply();
+        };
+        presets.SelectionChanged += (_, _) =>
+        {
+            if (!busy && presets.SelectedItem is DisplayMode mode)
+                modes.SelectedItem = mode;
+        };
         Closing += (_, e) => e.Cancel = busy;
         layout.SizeChanged += (_, _) => Draw();
     }
@@ -77,6 +97,7 @@ internal sealed class DisplayWindow : Window
     {
         busy = !enabled;
         monitors.IsEnabled = modes.IsEnabled = test.IsEnabled = refresh.IsEnabled = enabled;
+        presets.IsEnabled = enabled && presets.Items.Count > 0;
         UpdateApply();
     }
 
@@ -124,6 +145,8 @@ internal sealed class DisplayWindow : Window
         {
             details.Text = "No active display detected.";
             modes.ItemsSource = null;
+            presets.ItemsSource = null;
+            presets.IsEnabled = false;
             test.IsEnabled = false;
             return;
         }
@@ -136,11 +159,17 @@ internal sealed class DisplayWindow : Window
             var available = await Task.Run(() => DisplayEngine.Modes(display.Device));
             modes.ItemsSource = available;
             modes.SelectedItem = available.FirstOrDefault(m => m == display.Current);
+            presets.ItemsSource = CommonResolutions.Select(size => available
+                .Where(mode => mode.Width == size.Width && mode.Height == size.Height && mode.Orientation == display.Current.Orientation)
+                .OrderBy(mode => Math.Abs(mode.Hertz - display.Current.Hertz))
+                .ThenByDescending(mode => mode.Hertz).FirstOrDefault())
+                .OfType<DisplayMode>().ToArray();
+            presets.SelectedIndex = -1;
             try { details.Text += "\n" + await Task.Run(() => DisplayPaths.Describe(display)); }
             catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
             { details.Text += "\nDisplay path details unavailable"; }
         }
-        catch (Exception e) { status.Text = e.Message; modes.ItemsSource = null; }
+        catch (Exception e) { status.Text = e.Message; modes.ItemsSource = null; presets.ItemsSource = null; }
         finally { Enable(true); test.IsEnabled = modes.Items.Count > 0; }
     }
 
