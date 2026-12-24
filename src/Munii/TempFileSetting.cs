@@ -31,7 +31,7 @@ internal sealed class TempFileSetting : ICompareSetting
 
     private static void CheckDirectory(string path)
     {
-        for (var info = new DirectoryInfo(path); info is not null; info = info.Parent)
+        for (DirectoryInfo? info = new DirectoryInfo(path); info is not null; info = info.Parent)
         {
             if (info.Exists && (info.Attributes & FileAttributes.ReparsePoint) != 0)
                 throw new IOException("Reparse-point directories are not supported for quarantine.");
