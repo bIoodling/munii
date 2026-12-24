@@ -151,7 +151,29 @@ internal static class RecommendedProfiles
     {
         var state = File.Exists(StateFile)
             ? ValidateState(Read<RecommendedProfileState>(StateFile)) : new RecommendedProfileState(null, []);
-        if (!File.Exists(TransitionFile)) return state;
+        if (!File.Exists(TransitionFile))
+        {
+            // An original may have been restored from another panel. Do not keep
+            // claiming ownership of a journal that no longer exists or was replaced.
+            var retained = new List<OwnedProfileSetting>();
+            foreach (var item in state.Owned)
+            {
+                try
+                {
+                    if (Resolve(item.Id).Journal(SettingCatalog.Root).Pending == item.Record)
+                        retained.Add(item);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
+                {
+                    // Preserve uncertainty until this journal can be read.
+                    retained.Add(item);
+                }
+            }
+            if (retained.Count == state.Owned.Length) return state;
+            var pruned = new RecommendedProfileState(state.Intent, retained.ToArray());
+            Write(StateFile, pruned);
+            return pruned;
+        }
         var transition = Read<ProfileTransition>(TransitionFile);
         var before = ValidateState(transition.Before).Owned.ToDictionary(o => o.Id, StringComparer.Ordinal);
         var after = ValidateState(transition.After).Owned.ToDictionary(o => o.Id, StringComparer.Ordinal);
@@ -163,9 +185,11 @@ internal static class RecommendedProfiles
             var desired = after.GetValueOrDefault(id)?.Record;
             var current = entry.Journal(SettingCatalog.Root).Pending;
             if (current is null) continue;
-            bool matchesInterruptedReplacement = current.Previous is not null && previous is not null && desired is not null &&
-                current.Id == id && current.Original == previous.Original && current.Original == desired.Original &&
-                current.Previous == previous.Desired && current.Desired == desired.Desired;
+            bool matchesInterruptedReplacement = current.Previous is not null && previous is not null &&
+                current.Id == id && current.Original == previous.Original &&
+                current.Previous == previous.Desired &&
+                (desired is null ? current.Desired == previous.Original :
+                    current.Original == desired.Original && current.Desired == desired.Desired);
             if (current == previous || current == desired || matchesInterruptedReplacement)
                 result.Add(new(id, current));
         }
@@ -313,6 +337,10 @@ internal static class RecommendedProfiles
             try
             {
                 current = entry.Setting.Read();
+                if (entry.Setting is InputSetting input &&
+                    (!int.TryParse(current, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int nativeValue) ||
+                     nativeValue < input.Minimum || nativeValue > input.Maximum))
+                    throw new InvalidOperationException("The existing desktop value cannot be safely restored.");
                 saved = entry.Journal(SettingCatalog.Root).Pending;
                 owns = saved is not null && saved == prior;
                 if (desired is null) desired = owns ? saved!.Original : current;
@@ -379,6 +407,7 @@ internal static class RecommendedProfiles
             else projected[change.Entry.Id] = new(change.Entry.Id, record);
         }
         var after = new RecommendedProfileState(fresh.Intent, projected.Values.ToArray());
+        Write(LocksFile, fresh.Locks);
         Write(TransitionFile, new ProfileTransition(state, after));
         var applied = new List<RecommendationRow>();
         try
