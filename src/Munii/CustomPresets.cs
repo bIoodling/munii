@@ -137,18 +137,24 @@ internal static class CustomPresets
         {
             if (!Guid.TryParseExact(Path.GetFileNameWithoutExtension(filename), "N", out var id)) continue;
             try { documents.Add(new(id, Read(filename))); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or ArgumentException) { }
+            catch (Exception e) when (e is IOException || e is InvalidDataException || e is UnauthorizedAccessException || e is JsonException || e is ArgumentException) { }
         }
         return documents.OrderBy(p => p.Document.Name, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
-    public static StoredCustomPreset Save(CustomPresetDocument document, Guid? id = null)
+    public static StoredCustomPreset Save(CustomPresetDocument document, StoredCustomPreset? previous = null)
     {
         using var guard = Lock("library.lock");
         var validated = Create(document.Name, document.Values);
-        var key = id ?? Guid.NewGuid();
+        var key = previous?.Id ?? Guid.NewGuid();
         string path = Path.Combine(DirectoryPath, key.ToString("N") + ".json");
-        Write(path, validated, id is not null);
+        if (previous is not null)
+        {
+            var onDisk = Read(path);
+            if (onDisk.Name != previous.Document.Name || !onDisk.Values.SequenceEqual(previous.Document.Values))
+                throw new InvalidOperationException("The saved preset was changed elsewhere. Reload it or save as new.");
+        }
+        Write(path, validated, previous is not null);
         return new(key, validated);
     }
 
@@ -237,7 +243,7 @@ internal static class CustomPresets
             Entries.Where(e => selected.Contains(e.Id)).ToArray());
         var state = service.Inspect();
         var result = service.Restore(state.Where(s => s.CanRestore)).ToList();
-        result.AddRange(state.Where(s => s.Record is not null && !s.CanRestore)
+        result.AddRange(state.Where(s => !s.CanRestore && (s.Record is not null || s.Error is not null))
             .Select(s => new RecoveryOutcome(s.Entry.Name, false, s.State)));
         return result;
     }
