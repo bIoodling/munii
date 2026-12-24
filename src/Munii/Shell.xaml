@@ -116,7 +116,7 @@
       <TextBlock Style="{StaticResource ValueText}" Text="{Binding VideoMemory}"/>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
-      <TextBlock Style="{StaticResource LabelText}" Text="Applied settings"/>
+      <TextBlock Style="{StaticResource LabelText}" Text="Saved changes"/>
       <TextBlock Style="{StaticResource ValueText}" Text="{Binding RecoverySummary}"/>
      </StackPanel></Border>
      <Border Style="{StaticResource Card}"><StackPanel>
