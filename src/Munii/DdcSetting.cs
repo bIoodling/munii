@@ -49,21 +49,38 @@ internal sealed class DdcSetting(string id) : ICompareSetting
 
     public string Read() => Inspect().Current.ToString(CultureInfo.InvariantCulture);
 
-    public void WriteExpected(string expected, string value)
-    {
-        if (Read() != expected) throw new InvalidOperationException("Physical monitor changed since preview.");
-        Write(value);
-    }
+    public void WriteExpected(string expected, string value) => Update(expected, value);
+    public void Write(string value) => Update(null, value);
 
-    public void Write(string value)
+    private void Update(string? expected, string value)
     {
         uint requested = uint.Parse(value, CultureInfo.InvariantCulture);
         var monitor = Resolve();
         using var physical = Physical.Open(monitor.Device);
         var limits = physical.Read(Brightness);
+        if (expected is not null && limits.Current.ToString(CultureInfo.InvariantCulture) != expected)
+            throw new InvalidOperationException("Physical monitor changed since preview.");
         if (requested < limits.Min || requested > limits.Max)
             throw new InvalidOperationException("The original level is outside the current monitor range.");
-        physical.Write(Brightness, requested);
+        if (requested == limits.Current) return;
+        try
+        {
+            physical.Write(Brightness, requested);
+            if (physical.Read(Brightness).Current != requested)
+                throw new InvalidOperationException("The monitor did not accept the requested level.");
+        }
+        catch
+        {
+            // Some DDC/CI firmware can clamp values. Revert while the same
+            // monitor handle is open; the outer timed journal remains durable.
+            if (physical.Read(Brightness).Current != limits.Current)
+            {
+                physical.Write(Brightness, limits.Current);
+                if (physical.Read(Brightness).Current != limits.Current)
+                    throw new InvalidOperationException("Monitor restoration failed; recovery data retained.");
+            }
+            throw;
+        }
     }
 
     public static IReadOnlyList<DdcControl> Available()
@@ -127,7 +144,14 @@ internal sealed class DdcSetting(string id) : ICompareSetting
             Check(GetNumberOfPhysicalMonitorsFromHMONITOR(found, out uint count));
             if (count != 1) throw new InvalidOperationException("The physical monitor mapping is ambiguous.");
             var items = new PhysicalMonitor[1];
-            Check(GetPhysicalMonitorsFromHMONITOR(found, 1, items));
+            if (!GetPhysicalMonitorsFromHMONITOR(found, 1, items))
+            {
+                int error = Marshal.GetLastWin32Error();
+                if (items[0].Handle != IntPtr.Zero) _ = DestroyPhysicalMonitor(items[0].Handle);
+                throw new Win32Exception(error);
+            }
+            if (items[0].Handle == IntPtr.Zero)
+                throw new InvalidOperationException("The display did not return a physical monitor handle.");
             return new(items[0].Handle);
         }
 
@@ -186,7 +210,7 @@ internal sealed class DdcSetting(string id) : ICompareSetting
     private static extern bool GetNumberOfPhysicalMonitorsFromHMONITOR(IntPtr monitor, out uint count);
     [DllImport("dxva2.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetPhysicalMonitorsFromHMONITOR(IntPtr monitor, uint count, [Out] PhysicalMonitor[] items);
+    private static extern bool GetPhysicalMonitorsFromHMONITOR(IntPtr monitor, uint count, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 1)] PhysicalMonitor[] items);
     [DllImport("dxva2.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyPhysicalMonitor(IntPtr monitor);
