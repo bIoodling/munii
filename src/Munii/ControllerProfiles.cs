@@ -50,7 +50,7 @@ internal sealed class StickProfile
             Points[0] != new CurvePoint(0, 0) || Points[^1] != new CurvePoint(1, 1))
             throw new InvalidDataException("Invalid curve endpoints.");
         for (int i = 1; i < Points.Length; i++)
-            if (Points[i].X <= Points[i - 1].X || Points[i].Y < Points[i - 1].Y)
+            if (Points[i].X - Points[i - 1].X < .009999 || Points[i].Y < Points[i - 1].Y)
                 throw new InvalidDataException("Curve points must increase monotonically.");
     }
 
