@@ -4,6 +4,7 @@ using System.Linq;
 using System.Management;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Munii;
 
@@ -45,6 +46,28 @@ internal sealed class StartupWindow : ModuleWindow
             catch (Exception e) { Detail(card, e.Message); }
         }
         if (entries.Length == 0) Detail(actions, "No supported startup entries found.");
+        var optional = Card("Optional service configuration");
+        Detail(optional, "Advanced · changes affect future starts. Disabling a service may break search, printing, Xbox features or dependent applications. No service is stopped automatically.");
+        foreach (var service in ServiceStartup.Supported.Keys)
+        {
+            var entry = new ServiceStartupSetting(service).Entry();
+            try
+            {
+                string current = entry.Setting.Read();
+                var card = Card(entry.Name);
+                Detail(card, "Current startup mode: " + current);
+                var choices = new ComboBox { ItemsSource = new[] { "auto", "delayed-auto", "demand", "disabled" }, SelectedItem = current };
+                card.Children.Add(choices);
+                Action(card, "Apply startup mode", async () =>
+                {
+                    if (choices.SelectedItem is string value) { Change(entry, current, value); await Refresh(); }
+                });
+                var journal = entry.Journal(SettingCatalog.Root);
+                if (journal.Pending is ChangeRecord saved)
+                    Action(card, "Restore original", async () => { journal.Restore(entry.Setting, saved); await Refresh(); });
+            }
+            catch (InvalidOperationException) { }
+        }
         var services = Card("Service inventory");
         Action(services, "Open Windows Services", () =>
         {
