@@ -80,7 +80,7 @@
     <UniformGrid Columns="4" Margin="0,0,0,10">
      <Border Style="{StaticResource Card}"><Button Click="ShowPresets" Tag="Performance" Content="Performance"/></Border>
      <Border Style="{StaticResource Card}"><Button Click="ShowPresets" Tag="Balanced" Content="Balanced"/></Border>
-     <Border Style="{StaticResource Card}"><Button Click="ShowPresets" Tag="Battery saver plan" Content="Battery saver"/></Border>
+     <Border Style="{StaticResource Card}"><Button Click="ShowPresets" Tag="Battery Saver" Content="Battery saver"/></Border>
      <Border Style="{StaticResource Card}"><Button Click="ShowCustomPresets" Content="Custom"/></Border>
     </UniformGrid>
     <UniformGrid Columns="4" Margin="0,0,0,10">
@@ -178,7 +178,8 @@
    <Button x:Name="Home" Style="{StaticResource Icon}" ToolTip="Dashboard" Content="&#xE80F;" Click="ShowHome"/>
    <Button x:Name="Hardware" Style="{StaticResource Icon}" ToolTip="Hardware" Content="&#xE964;" Click="ShowHardware"/>
    <Button x:Name="Display" Style="{StaticResource Icon}" ToolTip="Display" Content="&#xE7F4;" Click="ShowDisplay"/>
-   <Button x:Name="Presets" Style="{StaticResource Icon}" ToolTip="Power presets" Content="&#xE8D9;" Click="ShowPresets"/>
+   <Button x:Name="Presets" Style="{StaticResource Icon}" ToolTip="Global presets" Content="&#xE8D9;" Click="ShowPresets"/>
+   <Button Style="{StaticResource Icon}" ToolTip="Power plan presets" Content="&#xE83E;" Click="ShowPowerPresets"/>
    <Button x:Name="Power" Style="{StaticResource Icon}" ToolTip="Power plans" Content="&#xE83E;" Click="ShowPower"/>
    <Button Style="{StaticResource Icon}" ToolTip="CPU and thermal" Content="&#xE950;" Click="ShowCpu"/>
    <Button x:Name="Policy" Style="{StaticResource Icon}" ToolTip="CPU and power policies" Content="&#xE950;" Click="ShowPolicies"/>
