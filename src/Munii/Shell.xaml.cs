@@ -146,6 +146,12 @@ public partial class Shell : Window
         else await RefreshAsync();
     }
 
+    private void ShowMemory(object sender, RoutedEventArgs args) => new MemoryWindow(this).ShowDialog();
+    private void ShowStorage(object sender, RoutedEventArgs args) => new StorageWindow(this).ShowDialog();
+    private void ShowStartup(object sender, RoutedEventArgs args) => new StartupWindow(this).ShowDialog();
+    private void ShowGames(object sender, RoutedEventArgs args) => new GamesWindow(this).ShowDialog();
+    private void ShowAudio(object sender, RoutedEventArgs args) => new AudioWindow(this).ShowDialog();
+    private void ShowGpu(object sender, RoutedEventArgs args) => new GpuWindow(this).ShowDialog();
     private void ShowHardware(object sender, RoutedEventArgs args) => new InventoryWindow(this).ShowDialog();
     private void ShowDisplay(object sender, RoutedEventArgs args) => new DisplayWindow(this).ShowDialog();
     private void ShowNetwork(object sender, RoutedEventArgs args) => new NetworkWindow(this).ShowDialog();
