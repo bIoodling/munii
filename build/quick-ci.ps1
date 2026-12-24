@@ -15,3 +15,5 @@ Get-Content out/ci/tests.txt, out/ci/errors.txt
 if ($test.ExitCode) { throw 'Windows UI tests failed' }
 dotnet build src/Munii.Admin/Munii.Admin.csproj -c Release
 if ($LASTEXITCODE) { throw 'Administration helper build failed' }
+dotnet build src/Munii.ControllerRuntime/Munii.ControllerRuntime.csproj -c Release
+if ($LASTEXITCODE) { throw 'Controller runtime build failed' }
