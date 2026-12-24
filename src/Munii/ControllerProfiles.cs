@@ -117,6 +117,17 @@ internal sealed class TriggerProfile
         Math.Clamp((value / 255d - Inner) / (Outer - Inner) * Sensitivity, 0, 1);
 }
 
+internal enum DesktopApp { Notepad, Paint, Calculator }
+internal enum DesktopStickMode { Disabled, ArrowKeys, Wasd }
+internal enum DesktopKey
+{
+    Disabled = 0, Backspace = 8, Tab = 9, Enter = 13, Escape = 27, Space = 32,
+    PageUp = 33, PageDown = 34, End = 35, Home = 36, Left = 37, Up = 38, Right = 39, Down = 40,
+    A = 65, B = 66, C = 67, D = 68, E = 69, F = 70, G = 71, H = 72, I = 73, J = 74, K = 75,
+    L = 76, M = 77, N = 78, O = 79, P = 80, Q = 81, R = 82, S = 83, T = 84, U = 85, V = 86,
+    W = 87, X = 88, Y = 89, Z = 90
+}
+
 internal sealed class ControllerProfile
 {
     public string Name { get; set; } = "Default";
@@ -127,6 +138,14 @@ internal sealed class ControllerProfile
     public double VibrationLow { get; set; } = .35;
     public double VibrationHigh { get; set; } = .35;
     public Dictionary<ControllerMonitor.Buttons, ControllerMonitor.Buttons> Mapping { get; set; } = new();
+
+    public DesktopApp DesktopTarget { get; set; } = DesktopApp.Notepad;
+    public Dictionary<ControllerMonitor.Buttons, DesktopKey> DesktopBindings { get; set; } = new();
+    public DesktopStickMode DesktopLeftStick { get; set; }
+    public DesktopStickMode DesktopRightStick { get; set; }
+    public DesktopKey DesktopLeftTrigger { get; set; }
+    public DesktopKey DesktopRightTrigger { get; set; }
+    public double DesktopStickThreshold { get; set; } = .55;
 
     public void Validate()
     {
@@ -146,7 +165,17 @@ internal sealed class ControllerProfile
         if (Mapping.Any(pair => !Enum.IsDefined(pair.Key) ||
             (pair.Value != 0 && !Enum.IsDefined(pair.Value))))
             throw new InvalidDataException("Invalid button mapping.");
+        if (!Enum.IsDefined(DesktopTarget) || !Enum.IsDefined(DesktopLeftStick) ||
+            !Enum.IsDefined(DesktopRightStick) || !Enum.IsDefined(DesktopLeftTrigger) ||
+            !Enum.IsDefined(DesktopRightTrigger) || !double.IsFinite(DesktopStickThreshold) ||
+            DesktopStickThreshold < .15 || DesktopStickThreshold > 1 ||
+            DesktopBindings is null || DesktopBindings.Any(p => !Enum.IsDefined(p.Key) || !Enum.IsDefined(p.Value)))
+            throw new InvalidDataException("Invalid desktop keyboard bindings.");
     }
+
+    public bool HasDesktopBindings => DesktopBindings.Values.Any(k => k != DesktopKey.Disabled) ||
+        DesktopLeftStick != DesktopStickMode.Disabled || DesktopRightStick != DesktopStickMode.Disabled ||
+        DesktopLeftTrigger != DesktopKey.Disabled || DesktopRightTrigger != DesktopKey.Disabled;
 
     public ControllerMonitor.Buttons Remap(ControllerMonitor.Buttons pressed)
     {
@@ -160,7 +189,7 @@ internal sealed class ControllerProfile
 
 internal static class ControllerProfiles
 {
-    private static readonly string DirectoryPath = Path.Combine(SettingCatalog.Root, "controller-profiles");
+    private static readonly string DirectoryPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "munii", "controller-profiles");
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
     public static IReadOnlyList<string> Names() =>
         Directory.Exists(DirectoryPath)
