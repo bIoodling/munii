@@ -1,6 +1,6 @@
 using System;
 using System.ComponentModel;
-using System.IO;
+using System.Management;
 using System.Linq;
 using System.Runtime.InteropServices;
 
@@ -83,6 +83,7 @@ internal static class DisplayPaths
             IntPtr topology = database ? Marshal.AllocHGlobal(sizeof(int)) : IntPtr.Zero;
             try
             {
+                Marshal.Copy(new byte[checked((int)modes * ModeRecordSize)], 0, records, checked((int)modes * ModeRecordSize));
                 int result = QueryDisplayConfig(flags, ref paths, items, ref modes, records, topology);
                 if (result == 122) continue;
                 Check(result);
@@ -147,13 +148,47 @@ internal static class DisplayPaths
         if (GetColorInfo(ref color) == 0)
         {
             string encoding = color.Encoding switch { 0 => "RGB", 1 => "YCbCr 4:4:4", 2 => "YCbCr 4:2:2", 3 => "YCbCr 4:2:0", 4 => "Intensity", _ => "Unknown" };
-            advanced = $"Output color: {encoding} · {color.BitsPerChannel} bits per channel\nAdvanced color: " +
+            string depth = color.BitsPerChannel == 0 ? "unknown depth" : $"{color.BitsPerChannel} bits per channel";
+            advanced = $"Output color: {encoding} · {depth}\nAdvanced color: " +
                 ((color.Flags & 8) != 0 ? "Blocked by current configuration" : (color.Flags & 2) != 0 ? "Active" :
                     (color.Flags & 1) != 0 ? "Supported, inactive" : "Not reported as supported");
         }
         return $"{technology} · Path refresh: {signal}\n" +
             $"Desktop path: {Format(source)} · Signal active area: {Format(target)}\n" +
-            $"Path scaling: {ScalingName(path.Target.Scaling)}\n{advanced}";
+            $"Path scaling: {ScalingName(path.Target.Scaling)}\n{advanced}" +
+            (PhysicalSize(monitor) is string dimensions ? $"\nReported physical panel: {dimensions}" : "");
+    }
+
+    private static string? PhysicalSize(DisplayMonitor monitor)
+    {
+        var parts = monitor.Identity?.Split('#');
+        if (parts is null || parts.Length < 3 || !parts[0].EndsWith("DISPLAY", StringComparison.OrdinalIgnoreCase)) return null;
+        string instance = "DISPLAY\\" + parts[1] + "\\" + parts[2];
+        try
+        {
+            using var searcher = new ManagementObjectSearcher(@"root\wmi",
+                "SELECT InstanceName, Active, MaxHorizontalImageSize, MaxVerticalImageSize FROM WmiMonitorBasicDisplayParams",
+                new EnumerationOptions { ReturnImmediately = true, Rewindable = false, Timeout = TimeSpan.FromSeconds(2) });
+            using var results = searcher.Get();
+            var sizes = new System.Collections.Generic.List<string>();
+            foreach (ManagementBaseObject item in results)
+            {
+                using (item)
+                {
+                    string? name = item["InstanceName"] as string;
+                    if (name is null || (!name.Equals(instance, StringComparison.OrdinalIgnoreCase) &&
+                        !name.StartsWith(instance + "_", StringComparison.OrdinalIgnoreCase)) || item["Active"] is not true)
+                        continue;
+                    if (item["MaxHorizontalImageSize"] is byte width && item["MaxVerticalImageSize"] is byte height && width > 0 && height > 0)
+                        sizes.Add($"{width} × {height} cm · {Math.Sqrt(width * width + height * height) / 2.54:0.#} in diagonal");
+                }
+            }
+            return sizes.Count == 1 ? sizes[0] : null;
+        }
+        catch (Exception e) when (e is ManagementException or UnauthorizedAccessException or COMException)
+        {
+            return null;
+        }
     }
 
     private static string Format((uint Width, uint Height)? value) => value is { } size ? $"{size.Width} × {size.Height}" : "Unavailable";
