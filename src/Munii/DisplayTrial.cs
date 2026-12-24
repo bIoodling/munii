@@ -30,6 +30,10 @@ internal static class DisplayTrial
         StartRequest(monitor.Id, monitor.Current.ToString(System.Globalization.CultureInfo.InvariantCulture),
             desired.ToString(System.Globalization.CultureInfo.InvariantCulture), null);
 
+    public static Guid StartScaling(ScalingControl control, uint desired) =>
+        StartRequest(control.Id, control.Current.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            desired.ToString(System.Globalization.CultureInfo.InvariantCulture), null);
+
     private static Guid StartRequest(string id, string original, string desired, string? applicationPath)
     {
         var token = Guid.NewGuid();
@@ -86,7 +90,7 @@ internal static class DisplayTrial
         {
             var request = JsonSerializer.Deserialize<DisplayTrialRequest>(File.ReadAllText(Path.Combine(path, "request.json")))
                 ?? throw new InvalidOperationException("Invalid display trial");
-            if ((!DisplaySetting.IsIdentifier(request.Id) && !BrightnessSetting.IsIdentifier(request.Id) && !DdcSetting.IsIdentifier(request.Id)) || request.CreatedUtc > DateTime.UtcNow ||
+            if ((!DisplaySetting.IsIdentifier(request.Id) && !BrightnessSetting.IsIdentifier(request.Id) && !DdcSetting.IsIdentifier(request.Id) && !ScalingSetting.IsIdentifier(request.Id)) || request.CreatedUtc > DateTime.UtcNow ||
                 DateTime.UtcNow - request.CreatedUtc > TimeSpan.FromMinutes(2))
                 throw new InvalidOperationException("Display trial request expired or invalid");
             File.Delete(Path.Combine(path, "request.json"));
@@ -100,6 +104,16 @@ internal static class DisplayTrial
                 DisplayEngine.Test(displaySetting.Resolve().Device, DisplaySetting.Decode(request.Desired));
                 temporary = displaySetting;
                 permanent = persistentDisplay;
+            }
+            else if (ScalingSetting.IsIdentifier(request.Id))
+            {
+                var setting = new ScalingSetting(request.Id, false);
+                var saved = new ScalingSetting(request.Id);
+                setting.ValidateTrial(request.Original, request.Desired);
+                if (saved.Registered() != request.Original)
+                    throw new InvalidOperationException("The saved scaling differs from the active scaling.");
+                temporary = setting;
+                permanent = saved;
             }
             else if (DdcSetting.IsIdentifier(request.Id))
             {
