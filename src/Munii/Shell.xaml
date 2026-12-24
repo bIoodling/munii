@@ -55,7 +55,8 @@
   <DataTemplate x:Key="Overview">
    <StackPanel Margin="26,14">
     <Grid Margin="6,0,6,15" Height="152" ClipToBounds="True">
-     <Viewbox Stretch="Fill" Opacity="0.55">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Viewbox Grid.ColumnSpan="2" Stretch="Fill" Opacity="0.55">
       <Canvas Width="900" Height="152">
        <Path Data="M310,152 C490,12 552,222 748,34 Q818,-18 943,4 L926,80 C764,-35 714,187 541,129 Q415,90 310,152" Stroke="{DynamicResource Muted}" StrokeThickness="0.7">
         <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0.28,1"><GradientStop Color="#00888888"/><GradientStop Color="#26888888" Offset="0.47"/><GradientStop Color="#D0AAAAAA" Offset="0.6"/><GradientStop Color="#00888888" Offset="0.84"/></LinearGradientBrush></Path.Fill>
@@ -63,9 +64,17 @@
       </Canvas>
      </Viewbox>
      <StackPanel VerticalAlignment="Center" Margin="14,0">
-      <TextBlock FontSize="42" FontWeight="Light"><Run FontWeight="SemiBold">munii</Run> tweaks</TextBlock>
-      <TextBlock FontSize="17" Foreground="{DynamicResource Muted}" Text="System overview"/>
+      <TextBlock FontSize="34" FontWeight="Light"><Run FontWeight="SemiBold">munii</Run> tweaks</TextBlock>
+      <TextBlock FontSize="15" Foreground="{DynamicResource Muted}" Text="advanced system optimisation"/>
      </StackPanel>
+     <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,10" Margin="6,8" VerticalAlignment="Center">
+      <StackPanel>
+       <TextBlock Text="System" FontWeight="SemiBold" FontSize="17" Margin="0,0,0,6"/>
+       <TextBlock Text="{Binding Cpu}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Cpu}" Margin="0,3"/>
+       <TextBlock Text="{Binding Graphics}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Graphics}" Margin="0,3"/>
+       <TextBlock Text="{Binding Memory}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Memory}" Margin="0,3"/>
+      </StackPanel>
+     </Border>
     </Grid>
     <TextBlock FontSize="19" FontWeight="SemiBold" Margin="8,4,0,10" Text="Presets"/>
     <UniformGrid Columns="4" Margin="0,0,0,10">
@@ -195,6 +204,7 @@
   </ScrollViewer>
   <Border Grid.Column="1" Grid.Row="2" Margin="32,0" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0">
    <DockPanel LastChildFill="False">
+    <CheckBox x:Name="LiveMonitor" DockPanel.Dock="Right" Content="Live monitoring" Foreground="{DynamicResource Ink}" VerticalAlignment="Center" Margin="14,0" Checked="ToggleLiveMonitoring" Unchecked="ToggleLiveMonitoring"/>
     <Button x:Name="Action" DockPanel.Dock="Right" VerticalAlignment="Center" Background="{DynamicResource Hover}" Click="FooterAction" Padding="24,10" FontWeight="SemiBold"/>
     <TextBlock x:Name="Status" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
    </DockPanel>
