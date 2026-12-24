@@ -12,6 +12,8 @@ namespace Munii;
 internal static class Program
 {
     private static readonly HashSet<DesktopKey> Held = new();
+    private static readonly object InputLock = new();
+    private static readonly ConsoleHandler ShutdownHandler = Shutdown;
     private static volatile bool interrupted;
 
     private static int Main(string[] arguments)
@@ -34,7 +36,7 @@ internal static class Program
             Console.WriteLine($"Controller desktop mapping · {profile.DesktopTarget}");
             Console.WriteLine("Input is active only while the selected supported desktop application has focus.");
             Console.WriteLine("Close Controller studio, press Stop in munii or use Ctrl+C here to stop.");
-            Console.CancelKeyPress += (_, e) => { e.Cancel = true; interrupted = true; };
+            if (!SetConsoleCtrlHandler(ShutdownHandler, true)) return 5;
             uint previousProcess = 0;
             bool eligible = false;
             long nextTargetCheck = 0;
@@ -57,18 +59,22 @@ internal static class Program
                     continue;
                 }
                 var desired = Desired(profile, raw.Value);
-                foreach (var key in Held.Where(k => !desired.Contains(k)).ToArray()) Release(key);
-                if (GetForegroundWindow() != window)
+                lock (InputLock)
                 {
-                    ReleaseAll();
-                    continue;
-                }
-                foreach (var key in desired)
-                {
-                    if (Held.Contains(key) || (GetAsyncKeyState((int)key) & 0x8000) != 0) continue;
-                    if (GetForegroundWindow() != window) break;
-                    if (!Send(key, false)) throw new InvalidOperationException("Windows rejected the input event.");
-                    Held.Add(key);
+                    if (interrupted) break;
+                    foreach (var key in Held.Where(k => !desired.Contains(k)).ToArray()) Release(key);
+                    if (GetForegroundWindow() != window)
+                    {
+                        ReleaseAll();
+                        continue;
+                    }
+                    foreach (var key in desired)
+                    {
+                        if (interrupted || GetForegroundWindow() != window) break;
+                        if (Held.Contains(key) || (GetAsyncKeyState((int)key) & 0x8000) != 0) continue;
+                        if (!Send(key, false)) throw new InvalidOperationException("Windows rejected the input event.");
+                        Held.Add(key);
+                    }
                 }
             }
             return 0;
@@ -78,7 +84,12 @@ internal static class Program
             Console.Error.WriteLine(e.Message);
             return 1;
         }
-        finally { ReleaseAll(); }
+        finally
+        {
+            interrupted = true;
+            ReleaseAll();
+            SetConsoleCtrlHandler(ShutdownHandler, false);
+        }
     }
 
     private static HashSet<DesktopKey> Desired(ControllerProfile profile, ControllerMonitor.State raw)
@@ -155,8 +166,23 @@ internal static class Program
 
     private static void ReleaseAll()
     {
-        foreach (var key in Held.ToArray()) Release(key);
+        lock (InputLock)
+            foreach (var key in Held.ToArray()) Release(key);
     }
+
+    private static bool Shutdown(uint control)
+    {
+        interrupted = true;
+        ReleaseAll();
+        return true;
+    }
+
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private delegate bool ConsoleHandler(uint control);
+    [DllImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetConsoleCtrlHandler(ConsoleHandler handler, [MarshalAs(UnmanagedType.Bool)] bool add);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Input { public uint Type; public InputData Data; }
