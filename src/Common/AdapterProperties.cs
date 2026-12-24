@@ -78,11 +78,11 @@ internal static class AdapterProperties
             throw new ArgumentException("Unsupported adapter property value.");
         var script = Prefix(adapter) +
             "$p = @($props | Where-Object { $_.RegistryKeyword -ceq '" + key + "' }); " +
-            "if ($p.Count -ne 1 -or @($p[0].RegistryValue).Count -ne 1 -or [string]$p[0].RegistryValue[0] -cne '" + expected + "') { throw 'Adapter property changed' }; " +
+            "if ($p.Count -ne 1 -or @($p[0].RegistryValue).Count -ne 1 -or [string](@($p[0].RegistryValue)[0]) -cne '" + expected + "') { throw 'Adapter property changed' }; " +
             "if (@($p[0].ValidRegistryValues | ForEach-Object { [string]$_ }) -cnotcontains '" + desired + "') { throw 'Value unsupported by installed driver' }; " +
             "Set-NetAdapterAdvancedProperty -InputObject $p[0] -RegistryValue '" + desired + "' -NoRestart -Confirm:$false; " +
             "$new = @(Get-NetAdapterAdvancedProperty -Name $name -AllProperties -IncludeHidden | Where-Object { $_.RegistryKeyword -ceq '" + key + "' }); " +
-            "if ($new.Count -ne 1 -or [string]$new[0].RegistryValue[0] -cne '" + desired + "') { throw 'Adapter property verification failed' };";
+            "if ($new.Count -ne 1 -or [string](@($new[0].RegistryValue)[0]) -cne '" + desired + "') { throw 'Adapter property verification failed' };";
         _ = Run(script);
     }
 }
