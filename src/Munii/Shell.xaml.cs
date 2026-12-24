@@ -146,6 +146,7 @@ public partial class Shell : Window
         else await RefreshAsync();
     }
 
+    private void ShowCustomPresets(object sender, RoutedEventArgs args) => new CustomPresetWindow(this).ShowDialog();
     private void ShowMemory(object sender, RoutedEventArgs args) => new MemoryWindow(this).ShowDialog();
     private void ShowStorage(object sender, RoutedEventArgs args) => new StorageWindow(this).ShowDialog();
     private void ShowStartup(object sender, RoutedEventArgs args) => new StartupWindow(this).ShowDialog();
