@@ -48,8 +48,7 @@ internal sealed class StartupSetting(string name) : ICompareSetting
             throw new InvalidOperationException("Unsupported startup value type.");
         return JsonSerializer.Serialize(new Value(kind.ToString(), command));
     }
-    public static string Describe(string value) => value == "absent" ? "Disabled" :
-        JsonSerializer.Deserialize<Value>(value)?.Command ?? "Unknown";
+    public static string Describe(string value) => value == "absent" ? "Disabled" : "Enabled";
     public void Write(string value) => WriteExpected(Read(), value);
     public void WriteExpected(string expected, string value)
     {
