@@ -29,7 +29,7 @@ internal static class PageFileConfig
         var script = Query + "$out = @($items | ForEach-Object { [pscustomobject]@{ Name = [string]$_.Name; " +
             "InitialSize = [uint32]$_.InitialSize; MaximumSize = [uint32]$_.MaximumSize } }); ConvertTo-Json -InputObject $out -Compress";
         var values = JsonSerializer.Deserialize<PageFileInfo[]>(WindowsPowerShell.Run(script)) ?? [];
-        return values.Where(item => ValidPath(item.Name) && item.InitialSize > 0 && item.MaximumSize >= item.InitialSize).ToArray();
+        return values.Where(item => ValidPath(item.Name) && item.InitialSize >= 16 && item.MaximumSize >= item.InitialSize).ToArray();
     }
 
     public static (uint Initial, uint Maximum) Parse(string value)
