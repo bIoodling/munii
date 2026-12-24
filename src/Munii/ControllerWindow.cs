@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -50,6 +51,12 @@ internal sealed class ControllerWindow : Window
     private readonly TabItem triggerTab = new() { Header = "Triggers" };
     private readonly TabItem mappingTab = new() { Header = "Mapping" };
     private readonly TabItem desktopTab = new() { Header = "Desktop" };
+    private readonly ComboBox hidDevices = new();
+    private readonly TextBlock hidTelemetry = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Stopwatch hidRateClock = Stopwatch.StartNew();
+    private RawControllerReader? rawReader;
+    private long lastHidUpdate, previousHidReports;
+    private double hidRate;
     private readonly DesktopControllerSession desktop = new();
     private TextBlock? desktopStatus;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -137,6 +144,7 @@ internal sealed class ControllerWindow : Window
         var diagnosticsTab = new TabItem { Header = "Diagnostics" };
         diagnosticsTab.Content = BuildDiagnostics();
         tabs.Items.Add(diagnosticsTab);
+        tabs.Items.Add(new TabItem { Header = "HID", Content = BuildHidPanel() });
         var profileTab = new TabItem { Header = "Profiles" };
         profileTab.Content = BuildProfiles();
         tabs.Items.Add(profileTab);
@@ -152,8 +160,15 @@ internal sealed class ControllerWindow : Window
             note.Text = "Profile mappings and curves transform the live preview. The optional Desktop component outputs configured keyboard keys only in supported desktop apps. Onboard profile writing and gamepad-to-gamepad output need a supported device interface.";
         model.PartSelected += SelectPart;
         slot.SelectionChanged += (_, _) => ResetConnection();
+        SourceInitialized += (_, _) => OpenRawControllerReader();
         timer.Tick += (_, _) => Update();
         Loaded += (_, _) => { Update(); timer.Start(); };
+        Closing += (_, _) =>
+        {
+            try { rawReader?.Dispose(); }
+            catch (Exception e) { note.Text = e.Message; }
+            rawReader = null;
+        };
         Closed += (_, _) =>
         {
             timer.Stop();
@@ -367,6 +382,78 @@ internal sealed class ControllerWindow : Window
         return Scroll(contents);
     }
 
+    private ScrollViewer BuildHidPanel()
+    {
+        var contents = EditorPanel();
+        contents.Children.Add(Label("Raw HID controllers", 19, true));
+        contents.Children.Add(Label("Windows identifies raw joystick/gamepad collections by vendor and product. This inventory is independent of XInput slots, which do not expose these hardware identifiers."));
+        contents.Children.Add(hidDevices);
+        System.Windows.Automation.AutomationProperties.SetName(hidDevices, "Raw HID controller");
+        contents.Children.Add(Action("Refresh HID inventory", RefreshRawDevices));
+        contents.Children.Add(Label("Foreground report telemetry", 17, true));
+        contents.Children.Add(Label("Move controls while Controller studio has focus. HID usage values are raw descriptor-defined counts. Button usage numbers do not imply the XInput button layout."));
+        hidTelemetry.Foreground = ink;
+        contents.Children.Add(hidTelemetry);
+        hidDevices.SelectionChanged += (_, _) =>
+        {
+            rawReader?.Select(hidDevices.SelectedItem as RawControllerDevice);
+            previousHidReports = 0;
+            hidRate = 0;
+            hidRateClock.Restart();
+            hidTelemetry.Text = "Waiting for input reports.";
+        };
+        return Scroll(contents);
+    }
+
+    private void OpenRawControllerReader()
+    {
+        try
+        {
+            var source = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+            if (source is null) throw new InvalidOperationException("Controller window handle is unavailable.");
+            rawReader = new RawControllerReader(source);
+            rawReader.DevicesChanged += RefreshRawDevices;
+            RefreshRawDevices();
+        }
+        catch (Exception e) { hidTelemetry.Text = "Raw HID input unavailable: " + e.Message; }
+    }
+
+    private void RefreshRawDevices()
+    {
+        try
+        {
+            var selected = hidDevices.SelectedItem as RawControllerDevice;
+            var devices = RawControllerReader.Devices();
+            hidDevices.ItemsSource = devices;
+            hidDevices.SelectedItem = devices.FirstOrDefault(d => d.Handle == selected?.Handle) ?? devices.FirstOrDefault();
+            if (devices.Count == 0) hidTelemetry.Text = "No raw gamepad or joystick collection is currently exposed.";
+        }
+        catch (Exception e) { hidTelemetry.Text = e.Message; }
+    }
+
+    private void UpdateRawTelemetry()
+    {
+        if (rawReader is null || hidDevices.SelectedItem is not RawControllerDevice || time.ElapsedMilliseconds - lastHidUpdate < 100) return;
+        lastHidUpdate = time.ElapsedMilliseconds;
+        var telemetry = rawReader.Telemetry();
+        if (telemetry is null)
+        {
+            hidTelemetry.Text = rawReader.Error ?? "Waiting for foreground HID input reports.";
+            return;
+        }
+        if (hidRateClock.Elapsed.TotalSeconds >= 1)
+        {
+            hidRate = Math.Max(0, telemetry.Reports - previousHidReports) / hidRateClock.Elapsed.TotalSeconds;
+            previousHidReports = telemetry.Reports;
+            hidRateClock.Restart();
+        }
+        hidTelemetry.Text =
+            $"Delivered reports: {telemetry.Reports:N0} · {hidRate:0.0}/s observed\n" +
+            $"Report size: {telemetry.ReportBytes} bytes · Prefix: {telemetry.Prefix}\n" +
+            $"Button usages: {telemetry.Buttons}\nAxes: {telemetry.Axes}" +
+            (rawReader.Error is string error ? "\n" + error : "");
+    }
+
     private ScrollViewer BuildDiagnostics()
     {
         var contents = EditorPanel();
@@ -376,7 +463,7 @@ internal sealed class ControllerWindow : Window
         contents.Children.Add(Action("Capture full stick/trigger range (8 seconds)", () => BeginDiagnostic("Range")));
         contents.Children.Add(Action("Clear result", () => { measurement = null; diagnostics.Text = ""; }));
         contents.Children.Add(diagnostics);
-        contents.Children.Add(Label("Battery and connection data are reported by the Windows XInput driver. Raw HID devices and exact model identification are unavailable through XInput."));
+        contents.Children.Add(Label("Battery and connection data are reported by the Windows XInput driver. The HID tab lists independently detected raw controller collections and observed report telemetry."));
         return Scroll(contents);
     }
 
@@ -539,6 +626,8 @@ internal sealed class ControllerWindow : Window
 
     private void Update()
     {
+        try { UpdateRawTelemetry(); }
+        catch (Exception e) { hidTelemetry.Text = e.Message; }
         if (slot.SelectedIndex < 0) return;
         try
         {
