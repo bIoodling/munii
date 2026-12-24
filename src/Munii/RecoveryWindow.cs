@@ -16,6 +16,8 @@ internal sealed class RecoveryWindow : Window
     private readonly Button restore = new() { Content = "Restore selected", Padding = new Thickness(18, 8, 18, 8) };
     private readonly Button select = new() { Content = "Select all restorable", Padding = new Thickness(18, 8, 18, 8) };
     private readonly Button refresh = new() { Content = "Refresh", Padding = new Thickness(18, 8, 18, 8) };
+    private readonly Button backup = new() { Content = "Export backup records", Padding = new Thickness(18, 8, 18, 8) };
+    private readonly Button point = new() { Content = "Create Windows restore point", Padding = new Thickness(18, 8, 18, 8) };
     private readonly List<(CheckBox Control, RecoveryItem Item)> choices = new();
     private bool busy;
 
@@ -38,7 +40,7 @@ internal sealed class RecoveryWindow : Window
         DockPanel.SetDock(header, Dock.Top);
         panel.Children.Add(header);
         var footer = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
-        foreach (var button in new[] { select, restore, refresh })
+        foreach (var button in new[] { select, restore, refresh, backup, point })
         {
             button.Margin = new Thickness(0, 0, 8, 0);
             footer.Children.Add(button);
@@ -54,6 +56,16 @@ internal sealed class RecoveryWindow : Window
             foreach (var (control, _) in choices) if (control.IsEnabled) control.IsChecked = true;
         };
         restore.Click += async (_, _) => await RestoreSelected();
+        backup.Click += (_, _) => ExportBackup();
+        point.Click += async (_, _) =>
+        {
+            if (busy || MessageBox.Show(this, "Create a Windows restore point using administrator permission?",
+                "System Protection", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+            SetBusy(true);
+            try { await Task.Run(RestorePoint.Create); status.Text = "New Windows restore point verified."; }
+            catch (Exception error) { status.Text = error.Message; }
+            finally { SetBusy(false); }
+        };
         Closing += (_, e) => e.Cancel = busy;
         restore.IsEnabled = false;
     }
@@ -61,7 +73,7 @@ internal sealed class RecoveryWindow : Window
     private void SetBusy(bool value)
     {
         busy = value;
-        select.IsEnabled = refresh.IsEnabled = !value;
+        select.IsEnabled = refresh.IsEnabled = backup.IsEnabled = point.IsEnabled = !value;
         restore.IsEnabled = !value && choices.Any(c => c.Control.IsChecked == true);
     }
 
@@ -106,6 +118,26 @@ internal sealed class RecoveryWindow : Window
         }
         catch (Exception e) { status.Text = e.Message; }
         finally { SetBusy(false); }
+    }
+
+    private void ExportBackup()
+    {
+        if (busy) return;
+        var records = choices.Where(c => c.Item.Record is not null).Select(c => new
+        {
+            c.Item.Entry.Id, c.Item.Entry.Name, c.Item.Entry.Category, c.Item.Entry.JournalFolder, c.Item.Record
+        }).ToArray();
+        if (records.Length == 0) { status.Text = "No saved records to export."; return; }
+        var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "JSON backup (*.json)|*.json", FileName = "munii-recovery.json" };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            System.IO.File.WriteAllText(dialog.FileName, System.Text.Json.JsonSerializer.Serialize(
+                new { Created = DateTimeOffset.UtcNow, Records = records },
+                new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+            status.Text = $"Exported {records.Length} recovery records. Keep the file private.";
+        }
+        catch (Exception error) { status.Text = error.Message; }
     }
 
     private async Task RestoreSelected()
