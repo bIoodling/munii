@@ -51,6 +51,7 @@ internal static class SettingCatalog
         .Concat(TempFileSetting.Saved())
         .Concat(MemoryFeatureSetting.Saved())
         .Concat(ScheduledTaskSetting.Saved())
+        .Concat(PageFileSetting.Saved())
         .ToArray();
 
     private static IEnumerable<SettingEntry> SavedDns()
