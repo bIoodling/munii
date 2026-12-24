@@ -35,12 +35,9 @@ internal sealed class GameConfigSetting : ICompareSetting
         new("motionblur", "Motion blur", FortniteSection, "bMotionBlur", Booleans, "False", "False", null),
         new("view", "View distance", Scalability, "sg.ViewDistanceQuality", Quality, null, "2", "3"),
         new("shadows", "Shadows", Scalability, "sg.ShadowQuality", Quality, "0", "1", "3"),
-        new("aa", "Anti-aliasing quality", Scalability, "sg.AntiAliasingQuality", Quality, "0", "2", "3"),
         new("textures", "Textures", Scalability, "sg.TextureQuality", Quality, "0", "2", "3"),
         new("effects", "Effects", Scalability, "sg.EffectsQuality", Quality, "0", "1", "3"),
-        new("post", "Post processing", Scalability, "sg.PostProcessQuality", Quality, "0", "1", "3"),
-        new("foliage", "Foliage quality", Scalability, "sg.FoliageQuality", Quality, null, "2", "3"),
-        new("shading", "Shading quality", Scalability, "sg.ShadingQuality", Quality, "0", "2", "3")
+        new("post", "Post processing", Scalability, "sg.PostProcessQuality", Quality, "0", "1", "3")
     ];
 
     private static readonly GameField[] MinecraftFields =
@@ -203,7 +200,7 @@ internal sealed class GameConfigSetting : ICompareSetting
         }
         var regex = new Regex(valuePattern, RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(2));
         var candidate = regex.Match(text, start, length);
-        if (!candidate.Success || candidate.NextMatch().Success && candidate.NextMatch().Index < start + length)
+        if (!candidate.Success || candidate.NextMatch().Success)
             return null;
         return candidate;
     }
