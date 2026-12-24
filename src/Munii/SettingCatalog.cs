@@ -47,6 +47,7 @@ internal static class SettingCatalog
         .Concat(AdapterPropertySetting.Saved())
         .Concat(DdcSetting.Saved())
         .Concat(ServiceStartupSetting.Saved())
+        .Concat(TempFileSetting.Saved())
         .ToArray();
 
     private static IEnumerable<SettingEntry> SavedDns()
