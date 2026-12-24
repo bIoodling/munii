@@ -41,12 +41,12 @@ A distinct tweak is one setting that affects a distinct behavior. Different plan
 | policy-spotlight-welcome | Privacy | Welcome experience | Installed ADMX mapping and isolated DWORD adapter |
 | policy-spotlight-desktop | Privacy | Spotlight desktop collection | Installed ADMX mapping and isolated DWORD adapter |
 | policy-spotlight-notifications | Privacy | Spotlight notifications | Installed ADMX mapping and isolated DWORD adapter |
-
 | process-priority | Processes | Lifetime priority class | Hosted isolated process integration test |
 | process-affinity | Processes | Lifetime logical processor mask, single-group only | Hosted isolated process integration test |
 | process-boost | Processes | Dynamic priority boost | Hosted isolated process integration test |
 | process-memorypriority | Processes | Memory priority | Hosted isolated process integration test |
+| ipv4-dns | Network | Persistent automatic or static IPv4 resolver list | Native read and isolated helper test where available |
 
-There are 41 distinct candidate mechanisms here, including display mode and brightness. This is an inventory, not a claim that all candidates work on every Windows edition or produce measurable performance improvements.
+There are 42 distinct candidate mechanisms here, including display mode and brightness. This is an inventory, not a claim that all candidates work on every Windows edition or produce measurable performance improvements.
 
 Definitions currently live in `InputSetting`, `PowerPolicy.Definitions`, `WindowsPolicyCatalog.Definitions` and the display/power adapters. Every production write uses a known adapter and a journal. Actual baseline and current values are read at runtime. Native sources are linked in the definitions or [RESEARCH.md](RESEARCH.md). Full per-mechanism metadata, dependency rules, hardware compatibility, benchmark data and unified catalog rendering are still being developed.

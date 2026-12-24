@@ -37,7 +37,24 @@ internal static class SettingCatalog
         .Concat(SavedPolicies())
         .Concat(SavedDisplays())
         .Concat(SavedProcesses())
+        .Concat(SavedDns())
         .ToArray();
+
+    private static IEnumerable<SettingEntry> SavedDns()
+    {
+        var directory = Path.Combine(Root, "network-recovery");
+        if (!Directory.Exists(directory)) yield break;
+        foreach (var path in Directory.EnumerateDirectories(directory))
+        {
+            string name = Path.GetFileName(path);
+            if (!File.Exists(Path.Combine(path, "pending.json")) || !DnsSetting.TryParse(name, out var setting) || setting is null)
+                continue;
+            yield return new SettingEntry(setting, "IPv4 DNS source and servers", "Network",
+                "Restores exact automatic or static DNS state for the identified interface.",
+                Path.Combine("network-recovery", name), "https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-setinterfacednssettings",
+                "Advanced", "Changes DNS resolution configuration. Does not alter game traffic routing.");
+        }
+    }
 
     private static IEnumerable<SettingEntry> SavedProcesses()
     {

@@ -11,6 +11,11 @@ internal interface ISetting
     void Write(string value);
 }
 
+internal interface ICompareSetting : ISetting
+{
+    void WriteExpected(string expected, string value);
+}
+
 internal sealed record ChangeRecord(string Id, string Original, string Desired, string? Previous = null);
 
 internal sealed class ChangeJournal(string directory)
@@ -61,7 +66,7 @@ internal sealed class ChangeJournal(string directory)
         Save(record);
         try
         {
-            setting.Write(desired);
+            WriteExpected(setting, expected, desired);
             Verify(setting, desired);
         }
         catch
@@ -126,7 +131,7 @@ internal sealed class ChangeJournal(string directory)
         Save(transition, true);
         try
         {
-            setting.Write(desired);
+            WriteExpected(setting, expected, desired);
             Verify(setting, desired);
             if (desired == record.Original) File.Delete(Pathname);
             else Save(transition with { Previous = null }, true);
@@ -136,7 +141,7 @@ internal sealed class ChangeJournal(string directory)
             var current = setting.Read();
             if (current != expected && current != desired)
                 throw new InvalidOperationException("Replacement failed and the setting changed externally. Recovery data retained.");
-            if (current != expected) setting.Write(expected);
+            if (current != expected) WriteExpected(setting, current, expected);
             Verify(setting, expected);
             Save(record, true);
             throw;
@@ -159,9 +164,15 @@ internal sealed class ChangeJournal(string directory)
         var current = setting.Read();
         if (current != record.Original && current != record.Desired && current != record.Previous)
             throw new InvalidOperationException("The setting was changed externally. Restoration record retained.");
-        if (current != record.Original) setting.Write(record.Original);
+        if (current != record.Original) WriteExpected(setting, current, record.Original);
         Verify(setting, record.Original);
         File.Delete(Pathname);
+    }
+
+    private static void WriteExpected(ISetting setting, string expected, string value)
+    {
+        if (setting is ICompareSetting compare) compare.WriteExpected(expected, value);
+        else setting.Write(value);
     }
 
     private static void Verify(ISetting setting, string value)

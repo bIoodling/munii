@@ -15,7 +15,17 @@ Get-Content out/ci/tests.txt, out/ci/errors.txt
 if ($test.ExitCode) { throw 'Windows UI tests failed' }
 dotnet publish src/Munii/Munii.csproj -c Release -r win-x64 --self-contained true -o out/app
 if ($LASTEXITCODE) { throw 'Publish failed' }
+dotnet publish src/Munii.Admin/Munii.Admin.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -o out/app/admin
+if ($LASTEXITCODE) { throw 'Administration helper publish failed' }
 Copy-Item LICENSE, THIRD_PARTY_NOTICES.md out/app
+$dnsTest = Start-Process 'tests/Smoke/bin/Release/net10.0-windows/Smoke.exe' -ArgumentList '--native-dns', (Join-Path $PWD 'out/app/admin/munii-admin.exe') -WindowStyle Hidden -PassThru -RedirectStandardOutput out/ci/dns-tests.txt -RedirectStandardError out/ci/dns-errors.txt
+if (!$dnsTest.WaitForExit(90000)) {
+    $dnsTest.Kill()
+    throw 'Native DNS helper test timed out'
+}
+$dnsTest.WaitForExit()
+Get-Content out/ci/dns-tests.txt, out/ci/dns-errors.txt
+if ($dnsTest.ExitCode) { throw 'Native DNS helper test failed' }
 $displayTest = Start-Process 'tests/Smoke/bin/Release/net10.0-windows/Smoke.exe' -ArgumentList '--native-display', (Join-Path $PWD 'out/app/munii.exe') -WindowStyle Hidden -PassThru -RedirectStandardOutput out/ci/display-tests.txt -RedirectStandardError out/ci/display-errors.txt
 if (!$displayTest.WaitForExit(90000)) {
     $displayTest.Kill()

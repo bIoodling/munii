@@ -64,6 +64,7 @@ internal sealed class NetworkWindow : Window
         var adapterActions = new WrapPanel();
         adapterActions.Children.Add(Action("Refresh adapters", Load));
         adapterActions.Children.Add(Action("Sample traffic", SampleRate));
+        adapterActions.Children.Add(Action("Configure IPv4 DNS", ConfigureDns));
         adapterCard.Children.Add(adapterActions);
         stack.Children.Add(Wrap(adapterCard));
 
@@ -174,6 +175,14 @@ internal sealed class NetworkWindow : Window
         }
         if (string.IsNullOrWhiteSpace(target.Text)) target.Text = selected.Gateways.FirstOrDefault()?.ToString() ?? "";
         if (string.IsNullOrWhiteSpace(resolvers.Text)) resolvers.Text = string.Join(", ", selected.Dns.Take(4));
+    }
+
+    private Task ConfigureDns()
+    {
+        if (adapters.SelectedItem is not NetworkLink selected || !Guid.TryParse(selected.Id, out _) || selected.Ipv4Mtu is null)
+            throw new InvalidOperationException("Select an available IPv4 adapter.");
+        new DnsSettingsWindow(this, selected).ShowDialog();
+        return Task.CompletedTask;
     }
 
     private async Task SampleRate()
