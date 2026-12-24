@@ -29,6 +29,28 @@ internal sealed class MemoryWindow : ModuleWindow
             return Task.CompletedTask;
         });
         foreach (string line in await Task.Run(ReadPressure)) Detail(overview, line);
+        var featureCard = Card("Windows memory management");
+        try
+        {
+            var features = await Task.Run(MemoryAgent.Read);
+            foreach (var (key, feature) in features)
+            {
+                var entry = new MemoryFeatureSetting(key).Entry();
+                var card = Card(entry.Name);
+                Detail(card, feature.Description);
+                Detail(card, feature.Enabled ? "Enabled" : "Disabled");
+                Action(card, feature.Enabled ? "Disable" : "Enable", async () =>
+                {
+                    Change(entry, feature.Enabled ? "1" : "0", feature.Enabled ? "0" : "1");
+                    await Refresh();
+                });
+                var journal = entry.Journal(SettingCatalog.Root);
+                if (journal.Pending is ChangeRecord saved)
+                    Action(card, "Restore original", async () => { journal.Restore(entry.Setting, saved); await Refresh(); });
+            }
+            if (features.Count == 0) Detail(featureCard, "No compatible features reported.");
+        }
+        catch (Exception error) { Detail(featureCard, error.Message); }
         var processes = Card("Largest working sets");
         foreach (string line in await Task.Run(ReadProcesses)) Detail(processes, line);
         Action(processes, "Manage process memory priority", () =>
