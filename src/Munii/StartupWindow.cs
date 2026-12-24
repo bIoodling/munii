@@ -46,6 +46,25 @@ internal sealed class StartupWindow : ModuleWindow
             catch (Exception e) { Detail(card, e.Message); }
         }
         if (entries.Length == 0) Detail(actions, "No supported startup entries found.");
+        var taskCard = Card("Scheduled background tasks");
+        Detail(taskCard, "Only tasks running as this user outside the Windows system task folder can be changed. Task access permissions still apply.");
+        try
+        {
+            var tasks = await Task.Run(ScheduledTaskSetting.Discover);
+            if (tasks.Count == 0) Detail(taskCard, "No compatible tasks found.");
+            foreach (var task in tasks)
+            {
+                var entry = new ScheduledTaskSetting(task.Path, task.Name).Entry();
+                var card = Card(task.Name);
+                Detail(card, task.State + (task.Enabled ? " · Enabled" : " · Disabled"));
+                Action(card, task.Enabled ? "Disable task" : "Enable task", async () =>
+                {
+                    Change(entry, task.Enabled ? "1" : "0", task.Enabled ? "0" : "1");
+                    await Refresh();
+                });
+            }
+        }
+        catch (Exception error) { Detail(taskCard, error.Message); }
         var optional = Card("Optional service configuration");
         Detail(optional, "Advanced · changes affect future starts. Disabling a service may break search, printing, Xbox features or dependent applications. No service is stopped automatically.");
         foreach (var service in ServiceStartup.Supported.Keys)
