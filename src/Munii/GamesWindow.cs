@@ -77,7 +77,7 @@ internal sealed class GamesWindow : ModuleWindow
             var list = found.Select(g => new InstallChoice(g.Game.Name +
                 (g.Location is not null ? " · " + g.Launcher : g.ConfigurationFound ? " · Configuration found" : " · Not detected"), g)).ToArray();
             games.ItemsSource = list;
-            games.SelectedItem = list.FirstOrDefault(c => c.Installation.Game.Id == old?.Installation.Game.Id &&
+            games.SelectedItem = list.FirstOrDefault(c => old is not null && c.Installation.Game.Id == old.Installation.Game.Id &&
                 c.Installation.Location == old.Installation.Location) ?? list.FirstOrDefault();
         }
         finally { loading = false; }
@@ -101,7 +101,7 @@ internal sealed class GamesWindow : ModuleWindow
         {
             Action(identity, "Open installation folder", () =>
             {
-                Process.Start(new ProcessStartInfo(item.Location) { UseShellExecute = true })?.Dispose();
+                Process.Start(new ProcessStartInfo(item.Location!) { UseShellExecute = true })?.Dispose();
                 return Task.CompletedTask;
             });
         }
@@ -136,7 +136,7 @@ internal sealed class GamesWindow : ModuleWindow
         {
             Action(graphicsDriver, "Copy detected executable path", () =>
             {
-                Clipboard.SetText(item.Exe);
+                Clipboard.SetText(item.Exe!);
                 return Task.CompletedTask;
             });
         }
