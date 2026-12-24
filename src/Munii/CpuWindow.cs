@@ -175,10 +175,10 @@ internal sealed class CpuWindow : ModuleWindow
                 b.Relative == false ? $"{n / 1000d:N2} W" : $"{n:N0} reported rate units";
             var rows = new List<string> { b.Name,
                 $"Design capacity: {Capacity(b.Design)} · full charge: {Capacity(b.Full)} · remaining: {Capacity(b.Remaining)}" };
-            if (b.Design is > 0 && b.Full is uint full)
-                rows.Add($"Reported full-charge/design ratio: {full / (double)b.Design.Value:P1}");
+            if (b.Design is uint design && design > 0 && b.Full is uint full)
+                rows.Add($"Reported full-charge/design ratio: {full / (double)design:P1}");
             if (b.Cycles is uint cycles) rows.Add($"Driver-reported charge cycles: {cycles:N0}");
-            if (b.Voltage is > 0) rows.Add($"Voltage: {b.Voltage.Value / 1000d:0.00} V");
+            if (b.Voltage is uint voltage && voltage > 0) rows.Add($"Voltage: {voltage / 1000d:0.00} V");
             if (b.Charging) rows.Add("Charging: " + Rate(b.ChargeRate));
             if (b.Discharging) rows.Add("Discharging: " + Rate(b.DischargeRate));
             return string.Join("\n", rows);
@@ -217,7 +217,7 @@ internal sealed class CpuWindow : ModuleWindow
 
     private async Task UseBalanced()
     {
-        if (snapshot is not { } current) throw new InvalidOperationException("Read power plans first.");
+        if (snapshot is not { } current || !Guid.TryParse(current.ActivePlan, out _)) throw new InvalidOperationException("Read power plans first.");
         var balanced = current.Plans.FirstOrDefault(p => p.Id == PowerPresets.Balanced)
             ?? throw new InvalidOperationException("The standard Windows Balanced plan is not installed.");
         var setting = new PowerPlan();
