@@ -15,6 +15,7 @@ internal static class CpuRecommendations
 {
     public static IReadOnlyList<CpuGoal> Goals(CpuPowerSnapshot snapshot)
     {
+        if (!Guid.TryParse(snapshot.ActivePlan, out _)) return Array.Empty<CpuGoal>();
         if (snapshot.Power?.AcLine == 1) return [CpuGoal.Balanced, CpuGoal.Responsive, CpuGoal.Efficient, CpuGoal.ReducePeakBoost];
         if (snapshot.Power?.AcLine == 0 && snapshot.HasBattery) return [CpuGoal.Balanced, CpuGoal.Efficient, CpuGoal.ReducePeakBoost];
         return Array.Empty<CpuGoal>();
