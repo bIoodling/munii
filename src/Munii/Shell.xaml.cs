@@ -161,6 +161,7 @@ public partial class Shell : Window
     private void ShowMouseDiagnostics(object sender, RoutedEventArgs args) => new MouseDiagnosticsWindow(this).ShowDialog();
     private void ShowCustomPresets(object sender, RoutedEventArgs args) => new CustomPresetWindow(this).ShowDialog();
     private void ShowCpu(object sender, RoutedEventArgs args) => new CpuWindow(this).ShowDialog();
+    private void ShowNativeDesktop(object sender, RoutedEventArgs args) => new NativeDesktopWindow(this).ShowDialog();
     private void ShowMemory(object sender, RoutedEventArgs args) => new MemoryWindow(this).ShowDialog();
     private void ShowStorage(object sender, RoutedEventArgs args) => new StorageWindow(this).ShowDialog();
     private void ShowStartup(object sender, RoutedEventArgs args) => new StartupWindow(this).ShowDialog();
