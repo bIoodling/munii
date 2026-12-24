@@ -145,14 +145,14 @@ internal sealed class RawControllerReader : IDisposable
             IntPtr buffer = Marshal.AllocHGlobal((int)bytes);
             try
             {
-                if (GetRawInputData(lParam, InputCommand, buffer, ref bytes, headerSize) == Failure) return IntPtr.Zero;
+                if (GetRawInputData(lParam, InputCommand, buffer, ref bytes, headerSize) == Failure || bytes < headerSize + 8) return IntPtr.Zero;
                 var header = Marshal.PtrToStructure<InputHeader>(buffer);
                 if (header.Type != RawHid || header.Device != selected) return IntPtr.Zero;
                 uint reportSize = unchecked((uint)Marshal.ReadInt32(buffer, (int)headerSize));
                 uint reports = unchecked((uint)Marshal.ReadInt32(buffer, (int)headerSize + 4));
+                if (reportSize == 0 || reports == 0 || reportSize > 65536 || reports > 65536) return IntPtr.Zero;
                 long payload = (long)reportSize * reports;
-                if (reportSize == 0 || reports == 0 || reportSize > 65536 ||
-                    payload > bytes - headerSize - 8) return IntPtr.Zero;
+                if (payload > bytes - headerSize - 8) return IntPtr.Zero;
                 report ??= new byte[reportSize];
                 if (report.Length != reportSize) report = new byte[reportSize];
                 int offset = checked((int)(headerSize + 8 + (long)reportSize * (reports - 1)));
