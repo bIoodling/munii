@@ -80,7 +80,7 @@ internal sealed class DdcSetting(string id) : ICompareSetting
                     {
                         var limits = physical.Read(brightness);
                         if (limits.Min >= limits.Max || limits.Current < limits.Min || limits.Current > limits.Max) continue;
-                        controls.Add(new(Identity(monitor, brightness ? BrightnessPrefix : ContrastPrefix), monitor.Name,
+                        controls.Add(new(Identity(monitor, brightness ? BrightnessPrefix : ContrastPrefix), monitor.Name + (monitor.Primary ? " (primary)" : $" ({monitor.X}, {monitor.Y})"),
                             brightness ? "Brightness" : "Contrast", limits.Min, limits.Current, limits.Max));
                     }
                     catch (Exception e) when (e is Win32Exception or InvalidOperationException) { }
