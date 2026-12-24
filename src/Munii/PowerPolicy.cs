@@ -57,7 +57,37 @@ internal sealed class PowerPolicy(Guid plan, PowerPolicyDefinition definition, b
         uint requested = uint.Parse(value, CultureInfo.InvariantCulture);
         if (requested < definition.Min || requested > definition.Max)
             throw new ArgumentOutOfRangeException(nameof(value), $"Enter {definition.Min}–{definition.Max} {definition.Unit}");
+        if (definition.Id.StartsWith("power-", StringComparison.Ordinal))
+            ValidateInstalledRange(requested);
         ValidatePair(requested);
+    }
+
+    private void ValidateInstalledRange(uint requested)
+    {
+        var group = definition.Subgroup;
+        var key = definition.Setting;
+        var supported = new HashSet<uint>();
+        for (uint index = 0; index < 256; index++)
+        {
+            var bytes = new byte[sizeof(uint)];
+            uint size = (uint)bytes.Length;
+            if (PowerReadPossibleValue(IntPtr.Zero, ref group, ref key, out uint kind, index, bytes, ref size) != 0) break;
+            if (kind != 4 || size != sizeof(uint)) break;
+            supported.Add(BitConverter.ToUInt32(bytes));
+        }
+        if (supported.Count > 0)
+        {
+            if (!supported.Contains(requested)) throw new InvalidOperationException("Value is not present in the installed policy's supported choices.");
+            return;
+        }
+        if (PowerReadValueMin(IntPtr.Zero, ref group, ref key, out uint min) != 0 ||
+            PowerReadValueMax(IntPtr.Zero, ref group, ref key, out uint max) != 0)
+            throw new InvalidOperationException("Windows did not report a supported range for this policy.");
+        if (requested < min || requested > max)
+            throw new InvalidOperationException($"Installed policy range is {min}–{max}.");
+        if (PowerReadValueIncrement(IntPtr.Zero, ref group, ref key, out uint increment) == 0 &&
+            increment != 0 && (requested - min) % increment != 0)
+            throw new InvalidOperationException($"Value must use increments of {increment} from {min}.");
     }
 
     private void ValidatePair(uint value)
@@ -88,6 +118,14 @@ internal sealed class PowerPolicy(Guid plan, PowerPolicyDefinition definition, b
         if (result != 0) throw new Win32Exception((int)result);
     }
 
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerReadPossibleValue(IntPtr root, ref Guid group, ref Guid setting, out uint kind, uint index, [Out] byte[] buffer, ref uint size);
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerReadValueMin(IntPtr root, ref Guid group, ref Guid setting, out uint value);
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerReadValueMax(IntPtr root, ref Guid group, ref Guid setting, out uint value);
+    [DllImport("powrprof.dll")]
+    private static extern uint PowerReadValueIncrement(IntPtr root, ref Guid group, ref Guid setting, out uint value);
     [DllImport("powrprof.dll")]
     private static extern uint PowerReadACValueIndex(IntPtr root, ref Guid plan, ref Guid group, ref Guid setting, out uint value);
     [DllImport("powrprof.dll")]
