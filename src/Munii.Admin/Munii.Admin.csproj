@@ -12,5 +12,7 @@
     <Compile Include="../Common/DnsConfiguration.cs" Link="DnsConfiguration.cs" />
     <Compile Include="../Common/AdapterProperties.cs" Link="AdapterProperties.cs" />
     <Compile Include="../Common/ServiceStartup.cs" Link="ServiceStartup.cs" />
+    <Compile Include="../Common/WindowsPowerShell.cs" Link="WindowsPowerShell.cs" />
+    <Compile Include="../Common/MemoryAgent.cs" Link="MemoryAgent.cs" />
   </ItemGroup>
 </Project>
