@@ -52,6 +52,13 @@ internal sealed class DisplayWindow : Window
         var external = new Button { Content = "External monitor", Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(8, 0, 0, 0) };
         external.Click += (_, _) => { if (!busy) new ExternalMonitorWindow(Owner ?? this).ShowDialog(); };
         actions.Children.Add(external);
+        var scaling = new Button { Content = "Scaling", Padding = new Thickness(14, 8, 14, 8), Margin = new Thickness(8, 0, 0, 0) };
+        scaling.Click += (_, _) =>
+        {
+            if (!busy && monitors.SelectedItem is DisplayMonitor display)
+                new ScalingWindow(Owner ?? this, display).ShowDialog();
+        };
+        actions.Children.Add(scaling);
         panel.Children.Add(actions);
         status.Margin = new Thickness(0, 12, 0, 0);
         panel.Children.Add(status);
@@ -129,6 +136,9 @@ internal sealed class DisplayWindow : Window
             var available = await Task.Run(() => DisplayEngine.Modes(display.Device));
             modes.ItemsSource = available;
             modes.SelectedItem = available.FirstOrDefault(m => m == display.Current);
+            try { details.Text += "\n" + await Task.Run(() => DisplayPaths.Describe(display)); }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception)
+            { details.Text += "\nDisplay path details unavailable"; }
         }
         catch (Exception e) { status.Text = e.Message; modes.ItemsSource = null; }
         finally { Enable(true); test.IsEnabled = modes.Items.Count > 0; }
