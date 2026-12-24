@@ -26,6 +26,10 @@ internal static class DisplayTrial
         StartRequest(monitor.Id, monitor.Current.ToString(System.Globalization.CultureInfo.InvariantCulture),
             desired.ToString(System.Globalization.CultureInfo.InvariantCulture), null);
 
+    public static Guid StartDdc(DdcControl monitor, uint desired) =>
+        StartRequest(monitor.Id, monitor.Current.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            desired.ToString(System.Globalization.CultureInfo.InvariantCulture), null);
+
     private static Guid StartRequest(string id, string original, string desired, string? applicationPath)
     {
         var token = Guid.NewGuid();
@@ -82,7 +86,7 @@ internal static class DisplayTrial
         {
             var request = JsonSerializer.Deserialize<DisplayTrialRequest>(File.ReadAllText(Path.Combine(path, "request.json")))
                 ?? throw new InvalidOperationException("Invalid display trial");
-            if ((!DisplaySetting.IsIdentifier(request.Id) && !BrightnessSetting.IsIdentifier(request.Id)) || request.CreatedUtc > DateTime.UtcNow ||
+            if ((!DisplaySetting.IsIdentifier(request.Id) && !BrightnessSetting.IsIdentifier(request.Id) && !DdcSetting.IsIdentifier(request.Id)) || request.CreatedUtc > DateTime.UtcNow ||
                 DateTime.UtcNow - request.CreatedUtc > TimeSpan.FromMinutes(2))
                 throw new InvalidOperationException("Display trial request expired or invalid");
             File.Delete(Path.Combine(path, "request.json"));
@@ -96,6 +100,14 @@ internal static class DisplayTrial
                 DisplayEngine.Test(displaySetting.Resolve().Device, DisplaySetting.Decode(request.Desired));
                 temporary = displaySetting;
                 permanent = persistentDisplay;
+            }
+            else if (DdcSetting.IsIdentifier(request.Id))
+            {
+                var setting = new DdcSetting(request.Id);
+                var control = setting.Inspect();
+                if (!uint.TryParse(request.Desired, out uint level) || level < control.TrialMinimum || level > control.Maximum)
+                    throw new InvalidOperationException("The selected physical monitor level is outside the trial range.");
+                temporary = permanent = setting;
             }
             else
             {
