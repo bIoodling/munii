@@ -48,9 +48,34 @@ internal sealed class StorageWindow : ModuleWindow
             var panel = Card(disk.Name);
             Detail(panel, disk.Details);
         }
+        var reliability = Card("Drive reliability telemetry");
+        foreach (var line in await Task.Run(Reliability)) Detail(reliability, line);
         var power = Card("Storage power policy");
         Detail(power, "Configure the disk idle timeout of the selected power plan. Device firmware and driver support determine the effect.");
         Action(power, "Configure power policies", () => { new PolicyWindow(Owner).ShowDialog(); return Task.CompletedTask; });
+    }
+
+    private static string[] Reliability()
+    {
+        var values = new List<string>();
+        try
+        {
+            using var search = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage",
+                "SELECT DeviceId, Temperature, TemperatureMax, Wear, PowerOnHours, ReadErrorsTotal, WriteErrorsTotal FROM MSFT_StorageReliabilityCounter");
+            using var rows = search.Get();
+            foreach (ManagementObject row in rows)
+            {
+                using (row)
+                {
+                    string Show(string property, string unit) => row[property] is null ? "Unavailable" : $"{row[property]}{unit}";
+                    values.Add($"Device {row["DeviceId"]}\nTemperature: {Show("Temperature", " °C")} · Max: {Show("TemperatureMax", " °C")} · Wear: {Show("Wear", "%")}\n" +
+                        $"Power-on time: {Show("PowerOnHours", " h")} · Read errors: {Show("ReadErrorsTotal", "")} · Write errors: {Show("WriteErrorsTotal", "")}");
+                }
+            }
+        }
+        catch (Exception error) { values.Add("Reliability counters unavailable: " + error.Message); }
+        if (values.Count == 0) values.Add("No driver-reported reliability counters.");
+        return values.ToArray();
     }
 
     private sealed record Disk(string Name, string Details);
