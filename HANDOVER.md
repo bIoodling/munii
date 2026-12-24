@@ -129,3 +129,7 @@ The full 685 genuinely distinct, verified tweak target and uniform metadata/benc
 ## Preview integration
 
 Added global preset intents with scoped replacement, process profile capture and manual application, CPU and thermal recommendations, configurable manual page file sizes, raw mouse diagnostics, native desktop preferences and restricted recovery archive import. The import accepts matching live values for input, supported installed policies and power settings only. Automated process reapplication and multi-display layout editing are unfinished. The first combined build found a nullable intent in the sidebar route, corrected to Balanced. Physical hardware coverage and the complete catalog remain outstanding.
+
+## Preview build checkpoint
+
+PR #23 merged at 46284ae after [Windows build and smoke checks](https://github.com/bIoodling/munii/actions/runs/51476927567) passed, including dashboard and About navigation in both themes, recovery import checks and compilation of the app, administrator helper and controller runtime. Release packaging must additionally pass the native integration, installation and portable launch checks. The expanded device-specific write matrix is deferred.
