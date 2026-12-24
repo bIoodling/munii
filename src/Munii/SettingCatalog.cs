@@ -14,6 +14,8 @@ internal sealed record SettingEntry(ISetting Setting, string Name, string Catego
     {
         if (Setting is RegistryDwordSetting) return RegistryDwordSetting.Display(value);
         if (Setting is InputSetting input) return input.Display(value);
+        if (Setting is StartupSetting) return StartupSetting.Describe(value);
+        if (Setting is GameConfigSetting game) return game.Display(value);
         if (Setting is DisplaySetting)
             return DisplaySetting.Decode(value).ToString();
         if (Setting is PowerPlan)
@@ -38,6 +40,9 @@ internal static class SettingCatalog
         .Concat(SavedDisplays())
         .Concat(SavedProcesses())
         .Concat(SavedDns())
+        .Concat(StartupSetting.Saved())
+        .Concat(GameConfigSetting.RecoveryEntries())
+        .Concat(AudioSetting.Saved())
         .ToArray();
 
     private static IEnumerable<SettingEntry> SavedDns()
