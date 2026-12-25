@@ -289,6 +289,26 @@ internal sealed class GamesWindow : ModuleWindow
             presets.Children.Add(button);
         }
         card.Children.Add(presets);
+        if (config.Game.Id == "fortnite")
+        {
+            var cap = editors.FirstOrDefault(e => e.Field.Field.Id == "fps");
+            if (cap.Editor is not null)
+            {
+                Detail(card, "Frame pacing · Compare a sustainable cap with a higher target in the same scene. A cap limits output and cannot guarantee a frame rate.");
+                foreach (int target in new[] { 60, 120, 165 })
+                {
+                    var button = new Button { Content = $"Preview {target} FPS", Padding = new Thickness(10, 6, 10, 6),
+                        Margin = new Thickness(0, 6, 6, 6) };
+                    button.Click += (_, _) =>
+                    {
+                        Preview("Performance");
+                        cap.Editor.SelectedItem = cap.Field.Field.Options.Single(o =>
+                            o.Value == target.ToString("F6", CultureInfo.InvariantCulture));
+                    };
+                    presets.Children.Add(button);
+                }
+            }
+        }
         if (preferred is "Performance" or "Balanced" or "Quality")
             Detail(card, "Saved preference: " + preferred + ". Preview a preset or select individual options.");
 
@@ -298,8 +318,11 @@ internal sealed class GamesWindow : ModuleWindow
                 .ToDictionary(e => e.Field.Field.Id, e => ((GameOption)e.Editor.SelectedItem).Value);
             if (changes.Count == 0) return;
             var desired = await Task.Run(() => config.Prepare(state.Current, changes));
-            if (desired == state.Current) return;
-            if (MessageBox.Show(this, $"Apply {changes.Count} selected native options? The original file is saved for exact restoration.",
+            if (desired == state.Current) { Detail(card, "The selected values are already active in the file."); return; }
+            var differences = state.Fields.Where(f => changes.TryGetValue(f.Field.Id, out var value) &&
+                !string.Equals(value, f.Current, StringComparison.OrdinalIgnoreCase))
+                .Select(f => $"{f.Field.Label}   {f.Current} → {changes[f.Field.Id]}");
+            if (MessageBox.Show(this, "Apply these settings? The original file is saved for restoration.\n\n" + string.Join("\n", differences),
                 "Apply game configuration", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
             await Task.Run(() =>
             {

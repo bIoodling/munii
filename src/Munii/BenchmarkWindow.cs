@@ -220,6 +220,15 @@ internal sealed class BenchmarkWindow : Window
         Row("P95 frame time (ms)", s => s.P95Ms);
         Row("P99 frame time (ms)", s => s.P99Ms);
         Row("Frame-time standard deviation (ms)", s => s.StandardDeviationMs);
+        foreach (int target in new[] { 60, 120, 165 })
+        {
+            string Misses(FrameStream? stream) => stream is null ? "—" :
+                $"{FrameAnalysis.OverBudget(stream.Intervals, target):F2}%";
+            TableRow(frameTable, $"Over {1000d / target:F2} ms ({target} FPS)", Misses(first), Misses(second));
+        }
+        string Spikes(FrameStream? stream) => stream is null ? "—" :
+            $"{stream.Intervals.Count(ms => ms >= 50):N0} / {stream.Intervals.Max():F1} ms";
+        TableRow(frameTable, "Frames ≥50 ms / worst interval", Spikes(first), Spikes(second));
         if (first is not null && second is not null)
             frameStatus.Text = first.Metric == second.Metric && first.Application.Equals(second.Application, StringComparison.OrdinalIgnoreCase)
                 ? "Matching application and metric. Verify workload equivalence before interpreting results."

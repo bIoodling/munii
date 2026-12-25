@@ -9,6 +9,8 @@ internal static class BenchmarkTests
 {
     public static void Run()
     {
+        if (FrameAnalysis.OverBudget([5, 1000d / 165, 10, 50], 165) != 50)
+            throw new Exception("Frame budget boundary was counted incorrectly.");
         var counters = new Dictionary<string, double>
         {
             ["pid_12_luid_0x00000000_0x00001234_phys_0_eng_0_engtype_3D"] = 25,

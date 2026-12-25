@@ -1,5 +1,9 @@
 # munii tweaks
 
+## Fortnite frame pacing
+
+Preview 52 was published successfully. The Games panel now previews explicit Fortnite performance targets and lists changed values before applying them. Benchmark compares the percentage of intervals over the 60, 120 and 165 FPS budgets and counts stalls of at least 50 ms. The local read-only configuration test passed all three cap previews and native metric sampling. Run Smoke with --inspect-fortnite on a machine with an existing configuration to repeat it. External high-refresh output, actual Fortnite frame rates and stutter behavior remain unverified. The first local SDK invocation reported installing a development certificate.
+
 The first native Windows desktop shell is in `src/Munii`. The original design images remain in `docs/design`. Follow the branding section in `MASTER_SPEC.md` whenever the images differ from the current requirement.
 
 ## What works in this milestone
