@@ -20,6 +20,13 @@ internal sealed record FrameStream(string Application, string Process, string Sw
 
 internal static class FrameAnalysis
 {
+    public static double OverBudget(IReadOnlyList<double> intervals, int fps)
+    {
+        if (fps <= 0 || intervals.Count == 0) throw new ArgumentException("A target and measured intervals are required.");
+        double budget = 1000d / fps;
+        return 100d * intervals.Count(ms => ms > budget) / intervals.Count;
+    }
+
     public static FrameStats Calculate(IReadOnlyList<double> samples)
     {
         if (samples.Count == 0 || samples.Any(v => v <= 0 || v > 1e9 || !double.IsFinite(v)))

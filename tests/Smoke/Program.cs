@@ -30,6 +30,21 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--inspect-fortnite")
+        {
+            var config = GameConfigSetting.Available().Single(c => c.Game.Id == "fortnite");
+            var original = config.Read();
+            foreach (int fps in new[] { 60, 120, 165 })
+            {
+                string cap = fps.ToString("F6", System.Globalization.CultureInfo.InvariantCulture);
+                var preview = config.Prepare(original, new Dictionary<string, string> { ["fps"] = cap });
+                if (config.Inspect(preview).Single(f => f.Field.Id == "fps").Current != cap || config.Read() != original)
+                    throw new Exception("Frame cap preview failed.");
+                Console.WriteLine($"Verified {fps} FPS preview in memory");
+            }
+            BenchmarkTests.Run();
+            return 0;
+        }
         if (args.Length == 2 && args[0] == "--native-dns")
         {
             DnsConfigurationTests.Native(args[1]);
