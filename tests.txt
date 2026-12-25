@@ -1,0 +1,58 @@
+Passed durable journal, imported recovery and rollback checks
+Passed native power plan activation and restoration
+Passed Minimum processor state (AC) apply and restore on duplicate plan
+Passed Minimum processor state (DC) apply and restore on duplicate plan
+No alternate compatible value: cpu-max-b1d41d04-06ae-4e43-a4e7-b6a25b2108e5-ac
+No alternate compatible value: cpu-max-b1d41d04-06ae-4e43-a4e7-b6a25b2108e5-dc
+Passed Processor energy preference (AC) apply and restore on duplicate plan
+Passed Processor energy preference (DC) apply and restore on duplicate plan
+Passed Minimum unparked processors (AC) apply and restore on duplicate plan
+Passed Minimum unparked processors (DC) apply and restore on duplicate plan
+No alternate compatible value: cpu-park-max-b1d41d04-06ae-4e43-a4e7-b6a25b2108e5-ac
+No alternate compatible value: cpu-park-max-b1d41d04-06ae-4e43-a4e7-b6a25b2108e5-dc
+Passed Processor boost policy (AC) apply and restore on duplicate plan
+Passed Processor boost policy (DC) apply and restore on duplicate plan
+Passed Display idle timeout (AC) apply and restore on duplicate plan
+Passed Display idle timeout (DC) apply and restore on duplicate plan
+Passed Sleep idle timeout (AC) apply and restore on duplicate plan
+Passed Sleep idle timeout (DC) apply and restore on duplicate plan
+Passed Disk idle timeout (AC) apply and restore on duplicate plan
+Passed Disk idle timeout (DC) apply and restore on duplicate plan
+Passed PCI Express link power saving (AC) apply and restore on duplicate plan
+Passed PCI Express link power saving (DC) apply and restore on duplicate plan
+Passed Mouse pointer speed activation and restoration
+Passed Keyboard repeat speed activation and restoration
+Passed Keyboard repeat delay activation and restoration
+Passed Menu animation activation and restoration
+Passed Combo box animation activation and restoration
+Passed List box smooth scrolling activation and restoration
+Passed Menu selection fade activation and restoration
+Passed Tooltip animation activation and restoration
+Passed Cursor shadow activation and restoration
+Passed multi-setting restoration, conflict and stale preview checks
+Passed hardware-filtered presets and replacement rollback
+Passed brightness provider capability query
+Passed timed display trial transaction and restoration simulation
+Passed native processor topology (2 cores) and DXGI adapter enumeration (2)
+Policy template unavailable for policy-recent-programs: Installed template does not define a supported simple DWORD policy.
+Policy template unavailable for policy-taskbar-thumbnails: Installed template mapping differs or requires additional parameters.
+Passed DWORD exact restoration and policy mapping checks (19 installed templates matched)
+Passed batch preflight and failure rollback
+Passed isolated process Priority apply and restore
+Passed isolated process Affinity apply and restore
+Passed isolated process Boost apply and restore
+Passed isolated process MemoryPriority apply and restore
+Passed frame analysis, counter aggregation and native system sampling; GPU counters available
+Passed native ICMP, DF probe, local DNS query validation and adapter enumeration (14 links)
+Passed DNS address validation and 2 native interface configuration reads
+Passed hardware inventory provider queries
+Passed display enumeration and driver compatibility query
+Passed controller enumeration and deadzone math
+Passed dark-dashboard
+Passed dark-about
+Passed dark-return
+Passed light-dashboard
+Passed light-about
+Passed light-return
+Passed standalone installer, application launch and uninstall
+Passed portable archive launch

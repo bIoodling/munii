@@ -1,0 +1,2 @@
+Passed independent native display timeout and rollback
+Passed independent native display confirmation and persistent restoration

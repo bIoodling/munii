@@ -1,0 +1,1 @@
+Skipped native DNS write: no inactive IPv4 adapter with a readable configuration and without a gateway
